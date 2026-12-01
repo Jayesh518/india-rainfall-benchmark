@@ -2075,7 +2075,7 @@
       }
     ],
     "licence": "Free for non-commercial use; cite Zippenfenig (2023) DOI 10.5281/ZENODO.7970649 and 'Generated using Copernicus Climate Change Service information'",
-    "note": "ERA5 (models=era5), 0.25 deg, daily aggregates in Asia/Kolkata local time. INCOMPLETE: 3 stations pending (quota).",
+    "note": "ERA5 (models=era5), 0.25 deg, DAILY aggregates in Asia/Kolkata local time, 1981-2024. STOPPED at 9/34 stations by the Open-Meteo daily quota and SUPERSEDED by D4H (hourly, all 34 stations, 2001-2024), which can be cut at the IMD day boundary. Kept for reference only; not used by the benchmark.",
     "pending": [
       "Kolkata",
       "Guwahati",
@@ -2099,31 +2099,37 @@
       "wind_direction_10m_dominant": "degrees",
       "wind_speed_10m_max": "km/h"
     },
-    "verified": false
-  },
-  "D4C": {
-    "failed": 1,
-    "fetched_utc": "2026-11-12T05:23:29Z",
-    "files": [],
-    "licence": "CC-BY; 'Generated using Copernicus Climate Change Service information' (Hersbach et al. 2023, doi:10.24381/cds.adbb2d47)",
-    "note": "Hourly ERA5, 0.25 deg, UTC stamps, nearest cell to each station.",
-    "source": "https://cds.climate.copernicus.eu (reanalysis-era5-single-levels)",
-    "variables": [
-      "2m_temperature",
-      "2m_dewpoint_temperature",
-      "surface_pressure",
-      "mean_sea_level_pressure",
-      "total_cloud_cover",
-      "10m_u_component_of_wind",
-      "10m_v_component_of_wind",
-      "total_precipitation",
-      "surface_solar_radiation_downwards"
-    ],
-    "verified": false
+    "verified": false,
+    "status": "superseded by D4H"
   },
   "D4H": {
-    "fetched_utc": "2026-11-12T09:13:16Z",
+    "fetched_utc": "2026-12-01T18:35:47Z",
     "files": [
+      {
+        "bytes": 765342,
+        "md5": "cb314ba0caeb0a587dc0119b392b4e92",
+        "path": "data/raw/d4_era5_hourly/Agartala_2001.parquet"
+      },
+      {
+        "bytes": 763956,
+        "md5": "a5d466016ad5e46bcab29c32cfe556f3",
+        "path": "data/raw/d4_era5_hourly/Agartala_2006.parquet"
+      },
+      {
+        "bytes": 763555,
+        "md5": "eeb38b74f117afa1740b3d6e1ece0df7",
+        "path": "data/raw/d4_era5_hourly/Agartala_2011.parquet"
+      },
+      {
+        "bytes": 765341,
+        "md5": "b113f636d0748ae4c15d538bc7bb808d",
+        "path": "data/raw/d4_era5_hourly/Agartala_2016.parquet"
+      },
+      {
+        "bytes": 615212,
+        "md5": "bbb778f1f153cf30a5defe46df8668ef",
+        "path": "data/raw/d4_era5_hourly/Agartala_2021.parquet"
+      },
       {
         "bytes": 757694,
         "md5": "cf5538eb5374182ef8231ecb8117211a",
@@ -2148,6 +2154,81 @@
         "bytes": 609320,
         "md5": "df9410a18865504e8af159ada6d99697",
         "path": "data/raw/d4_era5_hourly/Ahmedabad_2021.parquet"
+      },
+      {
+        "bytes": 749451,
+        "md5": "5b03f937fcc685fd07ed64ae1a61bf60",
+        "path": "data/raw/d4_era5_hourly/Bengaluru_2001.parquet"
+      },
+      {
+        "bytes": 752589,
+        "md5": "ea767513d4b6a0e97d441996d337268d",
+        "path": "data/raw/d4_era5_hourly/Bengaluru_2006.parquet"
+      },
+      {
+        "bytes": 754042,
+        "md5": "1dc578366dfc00f34cc7cc2e81615a3e",
+        "path": "data/raw/d4_era5_hourly/Bengaluru_2011.parquet"
+      },
+      {
+        "bytes": 747534,
+        "md5": "dd8b09b71ea834b12f6f8e0755a2ef55",
+        "path": "data/raw/d4_era5_hourly/Bengaluru_2016.parquet"
+      },
+      {
+        "bytes": 600802,
+        "md5": "323cd0b5f9be04cf819b008ea66115b8",
+        "path": "data/raw/d4_era5_hourly/Bengaluru_2021.parquet"
+      },
+      {
+        "bytes": 762388,
+        "md5": "9cbce198b4f4801ed409ebad083938cf",
+        "path": "data/raw/d4_era5_hourly/Bhopal_2001.parquet"
+      },
+      {
+        "bytes": 762464,
+        "md5": "accc7f52d30c0e3494726fc0448e0234",
+        "path": "data/raw/d4_era5_hourly/Bhopal_2006.parquet"
+      },
+      {
+        "bytes": 760697,
+        "md5": "87374730aa5b82d00947d3cf8a440fab",
+        "path": "data/raw/d4_era5_hourly/Bhopal_2011.parquet"
+      },
+      {
+        "bytes": 760931,
+        "md5": "1f1e7526334b532e82b24bba530177cc",
+        "path": "data/raw/d4_era5_hourly/Bhopal_2016.parquet"
+      },
+      {
+        "bytes": 615863,
+        "md5": "54f8d3d977e7b8e29f35f01b9c9c1139",
+        "path": "data/raw/d4_era5_hourly/Bhopal_2021.parquet"
+      },
+      {
+        "bytes": 766053,
+        "md5": "46005b0d68d38ec6b2e204e2ba6ad289",
+        "path": "data/raw/d4_era5_hourly/Bhubaneswar_2001.parquet"
+      },
+      {
+        "bytes": 763422,
+        "md5": "84700ea909c25570ea42e25a4c8fe28a",
+        "path": "data/raw/d4_era5_hourly/Bhubaneswar_2006.parquet"
+      },
+      {
+        "bytes": 764572,
+        "md5": "c1efc6cdac7fc63bda6f3287fe132353",
+        "path": "data/raw/d4_era5_hourly/Bhubaneswar_2011.parquet"
+      },
+      {
+        "bytes": 760516,
+        "md5": "8d6bbf4ac59846637a05b1a2bf9fdcc8",
+        "path": "data/raw/d4_era5_hourly/Bhubaneswar_2016.parquet"
+      },
+      {
+        "bytes": 615115,
+        "md5": "31ebd568cfbb3cece2c90dccc7480a56",
+        "path": "data/raw/d4_era5_hourly/Bhubaneswar_2021.parquet"
       },
       {
         "bytes": 764780,
@@ -2200,6 +2281,31 @@
         "path": "data/raw/d4_era5_hourly/Chennai_2021.parquet"
       },
       {
+        "bytes": 748587,
+        "md5": "f9a3d0c3bd845a11e9a38a9324b9ad35",
+        "path": "data/raw/d4_era5_hourly/Coimbatore_2001.parquet"
+      },
+      {
+        "bytes": 753021,
+        "md5": "30f010a47f5be94a7f9321e911e300dd",
+        "path": "data/raw/d4_era5_hourly/Coimbatore_2006.parquet"
+      },
+      {
+        "bytes": 752264,
+        "md5": "e0ace6ea2b68cea2ec8e34ad01fd4b56",
+        "path": "data/raw/d4_era5_hourly/Coimbatore_2011.parquet"
+      },
+      {
+        "bytes": 748287,
+        "md5": "e0f44723124425d91317aa5afae6fb3d",
+        "path": "data/raw/d4_era5_hourly/Coimbatore_2016.parquet"
+      },
+      {
+        "bytes": 603197,
+        "md5": "bc2e8f4b3a0b6718a003ff20f19b04a9",
+        "path": "data/raw/d4_era5_hourly/Coimbatore_2021.parquet"
+      },
+      {
         "bytes": 761721,
         "md5": "b2410228da7fa197edb0ba9d90363625",
         "path": "data/raw/d4_era5_hourly/Dehradun_2001.parquet"
@@ -2250,6 +2356,31 @@
         "path": "data/raw/d4_era5_hourly/Delhi_2021.parquet"
       },
       {
+        "bytes": 767117,
+        "md5": "c8c6d80a1a23fee92c7ee2ed3cdc259d",
+        "path": "data/raw/d4_era5_hourly/Gangtok_2001.parquet"
+      },
+      {
+        "bytes": 766350,
+        "md5": "ad20804eaa529a2fa470743bfb028698",
+        "path": "data/raw/d4_era5_hourly/Gangtok_2006.parquet"
+      },
+      {
+        "bytes": 771954,
+        "md5": "e81c9ddd1ca6ab9247b19d347abe930a",
+        "path": "data/raw/d4_era5_hourly/Gangtok_2011.parquet"
+      },
+      {
+        "bytes": 761135,
+        "md5": "6a41203ec0292efd16b113ea854bce23",
+        "path": "data/raw/d4_era5_hourly/Gangtok_2016.parquet"
+      },
+      {
+        "bytes": 617054,
+        "md5": "947d92a8da76859aa6d174a14705abc9",
+        "path": "data/raw/d4_era5_hourly/Gangtok_2021.parquet"
+      },
+      {
         "bytes": 770214,
         "md5": "fb84dd1fbcd6dc14e1ce1d108d3df786",
         "path": "data/raw/d4_era5_hourly/Guwahati_2001.parquet"
@@ -2273,6 +2404,81 @@
         "bytes": 617622,
         "md5": "007a7408c587188f0d1ae15a94efc252",
         "path": "data/raw/d4_era5_hourly/Guwahati_2021.parquet"
+      },
+      {
+        "bytes": 754984,
+        "md5": "439970adc6d5ae17c0ae9fa944d06380",
+        "path": "data/raw/d4_era5_hourly/Hyderabad_2001.parquet"
+      },
+      {
+        "bytes": 757725,
+        "md5": "ab9a14c6af2295d84482b8a2b7037796",
+        "path": "data/raw/d4_era5_hourly/Hyderabad_2006.parquet"
+      },
+      {
+        "bytes": 755290,
+        "md5": "f52c916b172c70c7f8619e1eb315ec42",
+        "path": "data/raw/d4_era5_hourly/Hyderabad_2011.parquet"
+      },
+      {
+        "bytes": 750656,
+        "md5": "29bfbe535ef4f0b3d8604f3e72a26203",
+        "path": "data/raw/d4_era5_hourly/Hyderabad_2016.parquet"
+      },
+      {
+        "bytes": 601671,
+        "md5": "a57f299943674bc38765916817a1bbc5",
+        "path": "data/raw/d4_era5_hourly/Hyderabad_2021.parquet"
+      },
+      {
+        "bytes": 756090,
+        "md5": "b7aa4634106ad97536a3a5ac1b9f591f",
+        "path": "data/raw/d4_era5_hourly/Imphal_2001.parquet"
+      },
+      {
+        "bytes": 754590,
+        "md5": "eecadff7b11fb67d521c347a6662ce3f",
+        "path": "data/raw/d4_era5_hourly/Imphal_2006.parquet"
+      },
+      {
+        "bytes": 752484,
+        "md5": "d15488bd94405009451875c15ef8a5ed",
+        "path": "data/raw/d4_era5_hourly/Imphal_2011.parquet"
+      },
+      {
+        "bytes": 753326,
+        "md5": "47997ac3ec6da0f1f8ec70860cc21d1e",
+        "path": "data/raw/d4_era5_hourly/Imphal_2016.parquet"
+      },
+      {
+        "bytes": 604103,
+        "md5": "e9b2da7858181dd1ab23fc6f1a1959a7",
+        "path": "data/raw/d4_era5_hourly/Imphal_2021.parquet"
+      },
+      {
+        "bytes": 758643,
+        "md5": "152fa5d81d3a620577f11b9156771838",
+        "path": "data/raw/d4_era5_hourly/Indore_2001.parquet"
+      },
+      {
+        "bytes": 762041,
+        "md5": "496c3b3b76545078410189c7086bd3c5",
+        "path": "data/raw/d4_era5_hourly/Indore_2006.parquet"
+      },
+      {
+        "bytes": 756845,
+        "md5": "b87cb576c6654cbf8eb31d15c2411873",
+        "path": "data/raw/d4_era5_hourly/Indore_2011.parquet"
+      },
+      {
+        "bytes": 761382,
+        "md5": "cdad148eef26149dda6bc54a309ad4eb",
+        "path": "data/raw/d4_era5_hourly/Indore_2016.parquet"
+      },
+      {
+        "bytes": 609959,
+        "md5": "598694560601f3e271af303c85fb1d3f",
+        "path": "data/raw/d4_era5_hourly/Indore_2021.parquet"
       },
       {
         "bytes": 759122,
@@ -2323,6 +2529,31 @@
         "bytes": 609751,
         "md5": "d1ef86728e98e388a64cff44c5c4d884",
         "path": "data/raw/d4_era5_hourly/Jodhpur_2021.parquet"
+      },
+      {
+        "bytes": 747849,
+        "md5": "025fb2e74e1d145ef134b99bda070af6",
+        "path": "data/raw/d4_era5_hourly/Kochi_2001.parquet"
+      },
+      {
+        "bytes": 747819,
+        "md5": "5008b791bd10fb3ab56fc858a3477b3f",
+        "path": "data/raw/d4_era5_hourly/Kochi_2006.parquet"
+      },
+      {
+        "bytes": 746731,
+        "md5": "3d813185637a89b696aa1cd8e7b1c69a",
+        "path": "data/raw/d4_era5_hourly/Kochi_2011.parquet"
+      },
+      {
+        "bytes": 746903,
+        "md5": "7912f02c11e2b6886f250fc467eb2cef",
+        "path": "data/raw/d4_era5_hourly/Kochi_2016.parquet"
+      },
+      {
+        "bytes": 601070,
+        "md5": "15dda89758b06889688c45233d33ac24",
+        "path": "data/raw/d4_era5_hourly/Kochi_2021.parquet"
       },
       {
         "bytes": 769626,
@@ -2400,6 +2631,31 @@
         "path": "data/raw/d4_era5_hourly/Lucknow_2021.parquet"
       },
       {
+        "bytes": 745793,
+        "md5": "eb7ac6445dcee7a6d5a88a1074d87068",
+        "path": "data/raw/d4_era5_hourly/Madurai_2001.parquet"
+      },
+      {
+        "bytes": 743479,
+        "md5": "3f42bd1ccfd1f21023209421f859fbaf",
+        "path": "data/raw/d4_era5_hourly/Madurai_2006.parquet"
+      },
+      {
+        "bytes": 742781,
+        "md5": "06829fb82358fdfc72337ad03174bc97",
+        "path": "data/raw/d4_era5_hourly/Madurai_2011.parquet"
+      },
+      {
+        "bytes": 742774,
+        "md5": "56cfe7a7b00de511192fd462adb17ac6",
+        "path": "data/raw/d4_era5_hourly/Madurai_2016.parquet"
+      },
+      {
+        "bytes": 598598,
+        "md5": "cebf51068d0b61a1acfd8a93540248fe",
+        "path": "data/raw/d4_era5_hourly/Madurai_2021.parquet"
+      },
+      {
         "bytes": 742179,
         "md5": "434112c2fba2f24ecff9d2b9bc919753",
         "path": "data/raw/d4_era5_hourly/Mumbai_2001.parquet"
@@ -2470,6 +2726,11 @@
         "path": "data/raw/d4_era5_hourly/Patna_2016.parquet"
       },
       {
+        "bytes": 614710,
+        "md5": "e524fb88e63e875bf5d6a18084f2f064",
+        "path": "data/raw/d4_era5_hourly/Patna_2021.parquet"
+      },
+      {
         "bytes": 753941,
         "md5": "6bfffeb59f5fda763457ed48c7be111f",
         "path": "data/raw/d4_era5_hourly/Pune_2001.parquet"
@@ -2493,6 +2754,81 @@
         "bytes": 604737,
         "md5": "14635d53d8d74842399943b47f06df61",
         "path": "data/raw/d4_era5_hourly/Pune_2021.parquet"
+      },
+      {
+        "bytes": 762975,
+        "md5": "181c0549791b3a11ff7c04fcbc7e41b7",
+        "path": "data/raw/d4_era5_hourly/Raipur_2001.parquet"
+      },
+      {
+        "bytes": 762053,
+        "md5": "6d8eb4604644f63aeb0c0a79f469fea7",
+        "path": "data/raw/d4_era5_hourly/Raipur_2006.parquet"
+      },
+      {
+        "bytes": 758994,
+        "md5": "8bbcc7691316b69755172508fe4e2d23",
+        "path": "data/raw/d4_era5_hourly/Raipur_2011.parquet"
+      },
+      {
+        "bytes": 757358,
+        "md5": "d4b90541ad43e00edabdcc6e241cb1ee",
+        "path": "data/raw/d4_era5_hourly/Raipur_2016.parquet"
+      },
+      {
+        "bytes": 608899,
+        "md5": "3b08e247654f63145b5e0723ea6990a2",
+        "path": "data/raw/d4_era5_hourly/Raipur_2021.parquet"
+      },
+      {
+        "bytes": 767247,
+        "md5": "89dbde6075eab452737790d002556c4c",
+        "path": "data/raw/d4_era5_hourly/Ranchi_2001.parquet"
+      },
+      {
+        "bytes": 766172,
+        "md5": "e3a590e0c3849e5e27bbeab936c45466",
+        "path": "data/raw/d4_era5_hourly/Ranchi_2006.parquet"
+      },
+      {
+        "bytes": 766263,
+        "md5": "b480b107c7fced88736ecfc91f9701fc",
+        "path": "data/raw/d4_era5_hourly/Ranchi_2011.parquet"
+      },
+      {
+        "bytes": 765869,
+        "md5": "2c0d46ea28c86c31d783f6e309cc5ec3",
+        "path": "data/raw/d4_era5_hourly/Ranchi_2016.parquet"
+      },
+      {
+        "bytes": 618263,
+        "md5": "c7a13cd7f804059ab3bce60a30466bce",
+        "path": "data/raw/d4_era5_hourly/Ranchi_2021.parquet"
+      },
+      {
+        "bytes": 765001,
+        "md5": "b0798eec981bd0e4424d33053451829a",
+        "path": "data/raw/d4_era5_hourly/Shillong_2001.parquet"
+      },
+      {
+        "bytes": 764373,
+        "md5": "1f158d3d22702d998c1d7c7477e8fdeb",
+        "path": "data/raw/d4_era5_hourly/Shillong_2006.parquet"
+      },
+      {
+        "bytes": 762914,
+        "md5": "a7cc8d8747cad1737ef01c930eb9df2e",
+        "path": "data/raw/d4_era5_hourly/Shillong_2011.parquet"
+      },
+      {
+        "bytes": 761001,
+        "md5": "d7bd34f080e764f32a8eb3f24f4dea84",
+        "path": "data/raw/d4_era5_hourly/Shillong_2016.parquet"
+      },
+      {
+        "bytes": 606986,
+        "md5": "82ba2b5a53509f717e7a10bdbc61533b",
+        "path": "data/raw/d4_era5_hourly/Shillong_2021.parquet"
       },
       {
         "bytes": 761356,
@@ -2568,35 +2904,63 @@
         "bytes": 602022,
         "md5": "ab1785bcdac7195be48ddc5b5409c4df",
         "path": "data/raw/d4_era5_hourly/Surat_2021.parquet"
+      },
+      {
+        "bytes": 746583,
+        "md5": "162384ec6411000bfdacdf5fb45f2fbc",
+        "path": "data/raw/d4_era5_hourly/Thiruvananthapuram_2001.parquet"
+      },
+      {
+        "bytes": 752235,
+        "md5": "c48b90db09a5377765a073674184e63f",
+        "path": "data/raw/d4_era5_hourly/Thiruvananthapuram_2006.parquet"
+      },
+      {
+        "bytes": 749864,
+        "md5": "03e9b252e58c9d41767de98d3237e58f",
+        "path": "data/raw/d4_era5_hourly/Thiruvananthapuram_2011.parquet"
+      },
+      {
+        "bytes": 751397,
+        "md5": "9c0b3bd72fef83e50773f715e5654a87",
+        "path": "data/raw/d4_era5_hourly/Thiruvananthapuram_2016.parquet"
+      },
+      {
+        "bytes": 600812,
+        "md5": "a6fe1c51c0dfe781298f35fdb58fb489",
+        "path": "data/raw/d4_era5_hourly/Thiruvananthapuram_2021.parquet"
+      },
+      {
+        "bytes": 755192,
+        "md5": "5c1d5c1263753a161005698b23fb3d38",
+        "path": "data/raw/d4_era5_hourly/Visakhapatnam_2001.parquet"
+      },
+      {
+        "bytes": 756013,
+        "md5": "b34d11a144dc7708f746a6ad80f27b87",
+        "path": "data/raw/d4_era5_hourly/Visakhapatnam_2006.parquet"
+      },
+      {
+        "bytes": 749948,
+        "md5": "957a7577e6db30e0d76b95d5b7b95a7b",
+        "path": "data/raw/d4_era5_hourly/Visakhapatnam_2011.parquet"
+      },
+      {
+        "bytes": 756004,
+        "md5": "fa663407463357203a7030f2b4823fa8",
+        "path": "data/raw/d4_era5_hourly/Visakhapatnam_2016.parquet"
+      },
+      {
+        "bytes": 609382,
+        "md5": "fb2f46fef7cd59b3605d8593b31ea646",
+        "path": "data/raw/d4_era5_hourly/Visakhapatnam_2021.parquet"
       }
     ],
     "licence": "Free for non-commercial use; cite Zippenfenig (2023) DOI 10.5281/ZENODO.7970649 and 'Generated using Copernicus Climate Change Service information'",
-    "note": "ERA5 hourly, UTC, 5-year chunks. STOPPED: Daily API request limit exceeded. Please try again tomorrow.",
+    "missing_chunks": [],
+    "note": "ERA5 (models=era5) hourly, 0.25 deg, UTC stamps, 5-year chunks 2001-2024. COMPLETE: 34 stations.",
     "source": "https://archive-api.open-meteo.com/v1/archive",
-    "stations_requested": [
-      "Hyderabad",
-      "Bengaluru",
-      "Lucknow",
-      "Patna",
-      "Bhopal",
-      "Raipur",
-      "Bhubaneswar",
-      "Visakhapatnam",
-      "Kochi",
-      "Ranchi",
-      "Indore",
-      "Dehradun",
-      "Madurai",
-      "Coimbatore",
-      "Thiruvananthapuram",
-      "Imphal",
-      "Agartala",
-      "Shillong",
-      "Gangtok",
-      "Shimla",
-      "Srinagar",
-      "Leh"
-    ],
+    "stations": 34,
     "variables": {
       "cloud_cover": "%",
       "dew_point_2m": "degC",
@@ -2608,7 +2972,7 @@
       "temperature_2m": "degC",
       "wind_speed_10m": "km/h"
     },
-    "verified": false
+    "verified": true
   },
   "D5": {
     "coverage": {
