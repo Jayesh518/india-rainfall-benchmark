@@ -1,0 +1,44 @@
+# Evaluation protocol, frozen 2026-12-02 before Phase 3-6 results were produced.
+# Any later change is logged under "changes" with its reason.
+question: >
+  How much skill do Indian next-day rainfall occurrence forecasts gain over rainfall history,
+  which methods deliver it, and does the predictor source change the answer?
+target: "IMD 0.25 deg rain on day t+1 (24 h ending 08:30 IST) >= 2.5 mm; 34 stations"
+issue_time: "08:30 IST (03:00 UTC) on day t, when the target window opens"
+
+information_cutoff:
+  rule: "No input whose assimilation or correction window can extend into the target window."
+  primary: "reanalysis windows are 24 h ending 21:00 UTC on day t-1 (IMDAA: calendar UTC day t-1)"
+  reason: >
+    ERA5 4D-Var windows are 09-21 and 21-09 UTC, so values after 21 UTC use observations up to
+    09 UTC, inside the target window. MERRA-2 precipitation (POWER) is corrected with daily gauge
+    totals per calendar day.
+  sensitivity: "windows ending 02 UTC on day t ('late'), reported but never headlined"
+  excluded: "OMI MJO index: built from band-pass filtered OLR, which uses later days"
+  stated_limit: "reanalysis is not available in real time (ERA5 lags days); these are hindcast skills"
+
+periods:
+  development: "2001-2014 (all model choice, tuning, feature choice, calibration, thresholds)"
+  folds: "expanding window; validation 2005-06, 2007-08, 2009-10, 2011-12, 2013-14; 30-day purge"
+  test: "2015-2024, scored once by one script after all models are frozen (IMDAA arms 2015-2020)"
+  deviation: >
+    First-pass runs on 2026-11-10 to 2026-12-01 already scored 2015-2024 (LightGBM, ablations,
+    boundary checks). Those numbers are superseded and were seen before this protocol.
+
+feature_sets:
+  R: "rainfall history, calendar, static, regional IMD state, previous-month ENSO/IOD indices"
+  primary: "R + ERA5 + POWER (21 UTC cutoff)"
+  ablation: ["R", "R+ERA5", "R+POWER", "R+ERA5+POWER", "R+IMDAA (<=2020)", "R+all (<=2020)"]
+
+measures:
+  primary: "Brier skill score vs station day-of-year climatology fitted on development data"
+  secondary: ["log loss", "ROC AUC", "HSS", "CSI", "POD", "FAR", "ETS", "ECE"]
+  strata: ["all days", "JJAS", "by station", "by climate zone", "heavy-rain days >= 64.5 mm"]
+  uncertainty: "year-month block bootstrap, 1000 draws, 95% interval"
+  claims: "'A beats B' only if the paired bootstrap interval of the Brier difference excludes 0"
+  ranking: "Friedman test over stations with Nemenyi critical difference"
+  sensitivity: "repeat headline without the unstable-label stations Pune, Shillong, Coimbatore, Leh"
+
+calibration: "isotonic on out-of-fold development predictions; threshold maximising HSS on the same"
+final_fit: "refit on 2001-2014 with tuned settings; stochastic learners averaged over 5 seeds"
+changes: []
