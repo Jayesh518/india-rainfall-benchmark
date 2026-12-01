@@ -8,9 +8,9 @@
 [![License](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 
 <!-- AUTO:STATUS:START -->
-**Phase:** 2 — Exploratory analysis & monsoon climatology · **Roadmap:** 2 / 16 phases complete (12%)
+**Phase:** 4 — Statistical baselines (M0) · **Roadmap:** 4 / 16 phases complete (25%)
 
-`██░░░░░░░░░░░░░░░░░░` 12%
+`█████░░░░░░░░░░░░░░░` 25%
 <!-- AUTO:STATUS:END -->
 
 ---
@@ -177,8 +177,8 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 
 - [x] **0** — Scaffold, metric suite, IMD conventions, CI
 - [x] **1** — Data acquisition (D1–D5)
-- [ ] **2** — Exploratory analysis & monsoon climatology
-- [ ] **3** — Feature engineering
+- [x] **2** — Exploratory analysis & monsoon climatology
+- [x] **3** — Feature engineering
 - [ ] **4** — Statistical baselines (M0)
 - [ ] **5** — Main benchmark (M1 + M2)
 - [ ] **6** — Predictor-source ablation (RQ2)
@@ -193,7 +193,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 88 tracked files · 82 source files · ~6,944 lines of code · 29 commits</sub>
+<sub>**Repository:** 90 tracked files · 82 source files · ~6,944 lines of code · 30 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -222,5 +222,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-01 19:59 UTC** from commit [`877f6ee`](../../commit/877f6ee) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-01 20:02 UTC** from commit [`ba23c3d`](../../commit/ba23c3d) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
