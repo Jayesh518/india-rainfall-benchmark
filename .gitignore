@@ -83,3 +83,4 @@ project.txt
 project2.txt
 logs/
 reports/
+catboost_info/
