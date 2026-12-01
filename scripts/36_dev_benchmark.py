@@ -32,8 +32,9 @@ TUNE_FOLDS = (1, 3)
 TUNE_TRIALS = {"lightgbm": 24, "xgboost": 16, "catboost": 10, "hist_gb": 16}
 TUNE_SECONDS = {"lightgbm": 900, "xgboost": 900, "catboost": 1500, "hist_gb": 900}
 
+# AdaBoost (sklearn, single-threaded depth-3 trees, 150 rounds) was dropped: over 40 min and unfinished on five folds.
 ORDER = ["logistic_l2", "lda", "gnb", "qda", "tree", "logistic_l1", "elasticnet", "svm_linear",
-         "svm_rbf", "mlp", "knn", "adaboost", "bagging", "hist_gb", "lightgbm", "xgboost",
+         "svm_rbf", "mlp", "knn", "bagging", "hist_gb", "lightgbm", "xgboost",
          "catboost", "rf", "extra_trees", "ebm"]
 
 
