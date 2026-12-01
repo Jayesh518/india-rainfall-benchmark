@@ -41,4 +41,12 @@ measures:
 
 calibration: "isotonic on out-of-fold development predictions; threshold maximising HSS on the same"
 final_fit: "refit on 2001-2014 with tuned settings; stochastic learners averaged over 5 seeds"
-changes: []
+changes:
+  - date: 2026-12-02
+    what: "ENSO/IOD index features (t_) dropped from feature set R and the primary set"
+    why: "development study (scripts/34): adding them lowered out-of-fold BSS from 0.1591 to 0.1584 (no gain); previous-month values carry no next-day signal"
+    evidence: reports/results/dev_feature_study.csv
+  - date: 2026-12-02
+    what: "primary set is R+ERA5+POWER with 21 UTC cut-off windows (as frozen); development study confirms the late (02 UTC) windows score higher for every source (about +0.0015 Brier gain), which is the amount the cut-off removes"
+    why: "recorded so the cost of the stricter rule is visible; no change to the protocol"
+    evidence: reports/results/dev_feature_study.csv
