@@ -8,9 +8,9 @@
 [![License](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 
 <!-- AUTO:STATUS:START -->
-**Phase:** 1 — Data acquisition (D1–D5) · **Roadmap:** 1 / 16 phases complete (6%)
+**Phase:** 2 — Exploratory analysis & monsoon climatology · **Roadmap:** 2 / 16 phases complete (12%)
 
-`█░░░░░░░░░░░░░░░░░░░` 6%
+`██░░░░░░░░░░░░░░░░░░` 12%
 <!-- AUTO:STATUS:END -->
 
 ---
@@ -56,12 +56,12 @@ All sources are India-specific and authoritative. Combined span: **1901–2025**
 | ID | Source | Authority | Coverage | Resolution | Role |
 |---|---|---|---|---|---|
 | **D1** | [Gridded daily rainfall](https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html) | India Meteorological Department | **1901–2024** | 0.25°, 135×129 grid | **The label** — rain-gauge based, the national reference product |
-| **D2** | [IMDAA reanalysis](https://rds.ncmrwf.gov.in/datasets) | NCMRWF / Ministry of Earth Sciences | 1979–2020 | **12 km**, 63 levels | Primary predictors — the only long, high-resolution, India-specific reanalysis |
-| **D3** | [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | NASA Langley (MERRA-2) | 1981 → **near-real-time** | ~0.5° | Near-real-time predictors; the only source that reaches today |
-| **D4** | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | ECMWF / Copernicus | 1940 → present | 0.25° | Live serving + third predictor source |
-| **D5** | ENSO · IOD · MJO indices | NOAA PSL / BoM | decades | — | Teleconnection context |
+| **D2** | [IMDAA reanalysis](https://rds.ncmrwf.gov.in/datasets) (IndiaWeatherBench copy) | NCMRWF / Ministry of Earth Sciences | 1990–2020, 6-hourly | 1.08° (the 12 km original needs a portal account) | India-specific reanalysis predictors |
+| **D3** | [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | NASA Langley (MERRA-2) | daily 1981–2024, hourly 2001–2024 | ~0.5° | Near-real-time predictors; the only source that reaches today |
+| **D4** | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | ECMWF / Copernicus | hourly 2001–2024 | 0.25° | Live serving + third predictor source |
+| **D5** | ENSO · IOD · MJO indices | NOAA PSL | Niño3.4, SOI, DMI monthly; OMI daily from 1991 | — | Teleconnection context |
 
-**Target dataset:** 35 stations × 46 years × 365 days ≈ **550,000 rows**, ~120 engineered features.
+**Acquired (Phase 1, closed 2026-12-02):** 34 stations (Port Blair has no IMD gauge data), every source checked against a schema with no gaps in the hourly series. Hourly predictors are cut at the IMD rainfall day (24 h ending 08:30 IST), so no predictor overlaps the day being forecast.
 
 ### Data routing
 
@@ -176,7 +176,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 ## Roadmap
 
 - [x] **0** — Scaffold, metric suite, IMD conventions, CI
-- [ ] **1** — Data acquisition (D1–D5)
+- [x] **1** — Data acquisition (D1–D5)
 - [ ] **2** — Exploratory analysis & monsoon climatology
 - [ ] **3** — Feature engineering
 - [ ] **4** — Statistical baselines (M0)
@@ -193,7 +193,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 69 tracked files · 63 source files · ~4,632 lines of code · 15 commits</sub>
+<sub>**Repository:** 72 tracked files · 64 source files · ~4,744 lines of code · 16 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -222,5 +222,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-01 18:42 UTC** from commit [`5a8d4f9`](../../commit/5a8d4f9) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-01 18:47 UTC** from commit [`762e298`](../../commit/762e298) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
