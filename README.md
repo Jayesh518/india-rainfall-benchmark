@@ -186,7 +186,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **8** — Model disagreement analysis
 - [x] **9** — Sequence models (M3)
 - [x] **10** — Spatiotemporal & graph models (M4)
-- [ ] **11** — Reinforcement learning (M6)
+- [x] **11** — Reinforcement learning (M6)
 - [ ] **12** — Foundation models & self-supervised pretraining (M5)
 - [ ] **13** — Causal discovery & explainability
 - [ ] **14** — FastAPI + Streamlit application
