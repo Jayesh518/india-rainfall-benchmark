@@ -8,9 +8,9 @@
 [![License](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 
 <!-- AUTO:STATUS:START -->
-**Phase:** 11 — Reinforcement learning (M6) · **Roadmap:** 11 / 16 phases complete (69%)
+**Phase:** 12 — Foundation models & self-supervised pretraining (M5) · **Roadmap:** 12 / 16 phases complete (75%)
 
-`██████████████░░░░░░` 69%
+`███████████████░░░░░` 75%
 <!-- AUTO:STATUS:END -->
 
 ---
@@ -193,7 +193,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 93 tracked files · 87 source files · ~7,524 lines of code · 37 commits</sub>
+<sub>**Repository:** 95 tracked files · 89 source files · ~7,852 lines of code · 39 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -222,5 +222,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-02 01:46 UTC** from commit [`47a4fd5`](../../commit/47a4fd5) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-02 01:54 UTC** from commit [`0ec06b0`](../../commit/0ec06b0) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
