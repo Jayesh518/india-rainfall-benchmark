@@ -54,3 +54,7 @@ changes:
     what: "Model set and settings frozen before the single test-year fit (scripts/38_final_fit.py)"
     detail: "19 Phase 5 models + soft vote + stack on R+ERA5+POWER (118 features); tuned LightGBM/XGBoost/CatBoost/HistGB parameters in reports/results/tuned_params.json; 11 feature-set arms; baselines with their development-chosen windows. AdaBoost dropped (did not finish in 40 min)."
     evidence: "reports/results/dev_benchmark.csv, dev_arms.csv, baselines_dev_best.csv"
+  - date: 2026-12-02
+    what: "AdaBoost added after the frozen fit and after test scores were seen (stage 44). Fixed untuned settings, same train rows and calibration as the other models; reported as a post-hoc addition, not part of the pre-registered model set."
+    why: "owner asked for AdaBoost; it had been dropped for run time"
+    evidence: "scripts/44_adaboost.py, reports/results/dev_oof/adaboost.parquet"

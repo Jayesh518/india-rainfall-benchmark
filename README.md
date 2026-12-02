@@ -184,7 +184,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **6** — Predictor-source ablation (RQ2)
 - [x] **7** — Calibration & uncertainty quantification
 - [x] **8** — Model disagreement analysis
-- [ ] **9** — Sequence models (M3)
+- [x] **9** — Sequence models (M3)
 - [ ] **10** — Spatiotemporal & graph models (M4)
 - [ ] **11** — Reinforcement learning (M6)
 - [ ] **12** — Foundation models & self-supervised pretraining (M5)
