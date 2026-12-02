@@ -189,7 +189,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **11** — Reinforcement learning (M6)
 - [ ] **12** — Foundation models & self-supervised pretraining (M5)
 - [x] **13** — Causal discovery & explainability
-- [ ] **14** — FastAPI + Streamlit application
+- [x] **14** — FastAPI + Streamlit application
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
