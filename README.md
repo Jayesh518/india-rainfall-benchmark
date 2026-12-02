@@ -179,11 +179,11 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **1** — Data acquisition (D1–D5)
 - [x] **2** — Exploratory analysis & monsoon climatology
 - [x] **3** — Feature engineering
-- [ ] **4** — Statistical baselines (M0)
-- [ ] **5** — Main benchmark (M1 + M2)
-- [ ] **6** — Predictor-source ablation (RQ2)
-- [ ] **7** — Calibration & uncertainty quantification
-- [ ] **8** — Model disagreement analysis
+- [x] **4** — Statistical baselines (M0)
+- [x] **5** — Main benchmark (M1 + M2)
+- [x] **6** — Predictor-source ablation (RQ2)
+- [x] **7** — Calibration & uncertainty quantification
+- [x] **8** — Model disagreement analysis
 - [ ] **9** — Sequence models (M3)
 - [ ] **10** — Spatiotemporal & graph models (M4)
 - [ ] **11** — Reinforcement learning (M6)
