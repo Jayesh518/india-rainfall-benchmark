@@ -58,3 +58,7 @@ changes:
     what: "AdaBoost added after the frozen fit and after test scores were seen (stage 44). Fixed untuned settings, same train rows and calibration as the other models; reported as a post-hoc addition, not part of the pre-registered model set."
     why: "owner asked for AdaBoost; it had been dropped for run time"
     evidence: "scripts/44_adaboost.py, reports/results/dev_oof/adaboost.parquet"
+  - date: 2026-12-02
+    what: "Phase 10 graph model (scripts/46) architecture frozen before its test-year fit: shared GRU(64) per station over 30 days, kNN graph k=5, two residual graph layers, 20 epochs, 3 seeds, isotonic calibration from dev OOF"
+    why: "chosen on development folds only: 12 epochs 0.0957, 20 epochs 0.0955, hidden 128 0.0956, 25 epochs hidden 128 0.0984; the no-graph ablation uses identical settings"
+    evidence: "reports/results/dev_graph*.csv"

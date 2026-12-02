@@ -23,9 +23,12 @@ def main() -> int:
     t = pd.read_parquet(OUT / "test_preds.parquet")
     s = pd.read_parquet(OUT / "test_preds_seq.parquet").drop(columns=["y", "y_mm"])
     t = t.merge(s, on=["station", "date"], how="inner")
+    g = OUT / "test_preds_graph.parquet"
+    if g.exists():
+        t = t.merge(pd.read_parquet(g).drop(columns=["y", "y_mm"]), on=["station", "date"], how="inner")
     y, ref = t["y"].to_numpy(), t["climatology"].to_numpy()
     blocks = cv.block_ids(t["date"])
-    models = [m + "_cal" for m in SEQ] + ["lightgbm_cal", "stack_cal", "logistic_l2_cal", "adaboost_cal"]
+    models = [m + "_cal" for m in SEQ] + [c for c in t.columns if c.startswith("g_") and c.endswith("_cal")] + ["lightgbm_cal", "stack_cal", "logistic_l2_cal", "adaboost_cal"]
     rows = []
     for m in models:
         p = np.clip(t[m].to_numpy(), cv.EPS, 1 - cv.EPS)
