@@ -211,7 +211,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 103 tracked files · 96 source files · ~8,219 lines of code · 45 commits</sub>
+<sub>**Repository:** 104 tracked files · 97 source files · ~8,313 lines of code · 47 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -240,5 +240,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-02 02:10 UTC** from commit [`a0afd6d`](../../commit/a0afd6d) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-02 04:25 UTC** from commit [`9be6cf0`](../../commit/9be6cf0) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
