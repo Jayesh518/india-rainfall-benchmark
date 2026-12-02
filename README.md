@@ -119,7 +119,25 @@ Three baselines accompany every experiment so no result floats without a floor: 
 ## Results
 
 <!-- AUTO:RESULTS:START -->
-_No results yet — the benchmark is in development. This table is generated from `results/metrics.csv` by `scripts/update_readme.py` and will populate automatically once the first experiments run._
+| MODEL | PREDICTOR SOURCE | BSS VS CLIM | ROC AUC | BRIER | ECE | HSS | CSI |
+|---|---|---|---|---|---|---|---|
+| stack | rain history + ERA5 + POWER (21 UTC cut-off) | 0.178 | 0.901 | 0.098 | 0.004 | 0.556 | 0.485 |
+| lightgbm | rain history + ERA5 + POWER (21 UTC cut-off) | 0.177 | 0.901 | 0.098 | 0.003 | 0.555 | 0.484 |
+| vote_gbm | rain history + ERA5 + POWER (21 UTC cut-off) | 0.177 | 0.901 | 0.098 | 0.003 | 0.556 | 0.486 |
+| catboost | rain history + ERA5 + POWER (21 UTC cut-off) | 0.176 | 0.900 | 0.098 | 0.003 | 0.556 | 0.484 |
+| hist_gb | rain history + ERA5 + POWER (21 UTC cut-off) | 0.175 | 0.900 | 0.098 | 0.004 | 0.555 | 0.481 |
+| xgboost | rain history + ERA5 + POWER (21 UTC cut-off) | 0.175 | 0.900 | 0.098 | 0.003 | 0.554 | 0.482 |
+| gru_graph_gnn | 30-day windows of the same channels | 0.173 | 0.899 | 0.098 | 0.003 | — | — |
+| mlp | rain history + ERA5 + POWER (21 UTC cut-off) | 0.167 | 0.898 | 0.099 | 0.011 | 0.549 | 0.478 |
+| gru_no_graph | 30-day windows of the same channels | 0.163 | 0.896 | 0.100 | 0.004 | — | — |
+| ebm | rain history + ERA5 + POWER (21 UTC cut-off) | 0.162 | 0.897 | 0.100 | 0.003 | 0.545 | 0.470 |
+| rf | rain history + ERA5 + POWER (21 UTC cut-off) | 0.162 | 0.896 | 0.100 | 0.003 | 0.546 | 0.474 |
+| transformer | 30-day windows of the same channels | 0.161 | 0.896 | 0.100 | 0.004 | — | — |
+| lstm | 30-day windows of the same channels | 0.160 | 0.896 | 0.100 | 0.004 | — | — |
+| gru | 30-day windows of the same channels | 0.159 | 0.895 | 0.100 | 0.004 | — | — |
+| bagging | rain history + ERA5 + POWER (21 UTC cut-off) | 0.156 | 0.895 | 0.101 | 0.004 | 0.545 | 0.475 |
+
+_Top 15 of 31 runs, ranked by BSS VS CLIM. Generated from `results/metrics.csv` — never hand-edited._
 <!-- AUTO:RESULTS:END -->
 
 ---
@@ -193,7 +211,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [ ] **15** — Paper & write-up
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 101 tracked files · 95 source files · ~8,176 lines of code · 43 commits</sub>
+<sub>**Repository:** 105 tracked files · 96 source files · ~8,219 lines of code · 44 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -222,5 +240,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-02 02:08 UTC** from commit [`a3c9550`](../../commit/a3c9550) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-02 02:10 UTC** from commit [`9f47c39`](../../commit/9f47c39) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->

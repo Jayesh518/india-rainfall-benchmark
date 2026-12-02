@@ -35,6 +35,7 @@ METRICS = ROOT / "results" / "metrics.csv"
 PREFERRED_COLUMNS = [
     "model",
     "predictor_source",
+    "bss_vs_clim",
     "pr_auc",
     "roc_auc",
     "brier",
@@ -43,7 +44,7 @@ PREFERRED_COLUMNS = [
     "hss",
     "csi",
 ]
-SORT_CANDIDATES = ["pr_auc", "roc_auc", "f1", "hss"]
+SORT_CANDIDATES = ["bss_vs_clim", "pr_auc", "roc_auc", "f1", "hss"]
 MAX_ROWS = 15
 
 
