@@ -10,6 +10,7 @@ parameters, no spatial mixing), so the gain attributable to the graph is measure
 Outputs (reports/results): dev_oof_graph/<kind>.parquet, dev_graph.csv, test_preds_graph.parquet
 """
 
+# ruff: noqa: N806
 from __future__ import annotations
 
 import argparse

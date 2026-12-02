@@ -63,7 +63,7 @@ def context(df: pd.DataFrame, with_rolling: bool) -> np.ndarray:
     zone = np.stack([(df["station"].map(ZONE) == z).to_numpy() for z in ZONES], 1).astype(float)
     cols = [np.ones(len(df)), np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25),
             pm.mean(1), pm.std(1) * 10, pm.mean(1) * pm.std(1) * 10]
-    x = np.column_stack(cols + [zone])
+    x = np.column_stack([*cols, zone])
     if with_rolling:
         x = np.column_stack([x, (rolling_brier(df) - 0.1) * 10])
     return x
@@ -140,7 +140,7 @@ def alert_policy(dev, te):
     blocks = cv.block_ids(te["date"])
     rows = []
     for r in (1, 5, 20):
-        def cost(alert, y):
+        def cost(alert, y, r=r):
             return np.where(alert, (1 - y) * 1.0, y * float(r))  # alert & dry: false alarm 1; silent & wet: miss r
 
         grid = np.linspace(0.02, 0.98, 97)
