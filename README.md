@@ -23,7 +23,7 @@ Published rainfall-ML studies tend to share three weaknesses:
 2. **Calibration goes unchecked.** A forecast of "70% chance of rain" is only useful if it rains on roughly 70% of such days. Almost nobody verifies this.
 3. **The predictor dataset is treated as neutral.** Rankings are published as properties of models, when they may be properties of whichever reanalysis the authors happened to use.
 
-This project addresses all three on **Indian data only**, using **official Government of India sources**, across **46 years** and **35 stations**.
+This project addresses all three for **India**, with rain labels from the **India Meteorological Department** at **34 cities**, predictors for 2001–2024 and test years 2015–2024.
 
 A concrete illustration, from [`tests/test_metrics.py`](tests/test_metrics.py) — a forecaster that *never* predicts rain, on a dataset with 20% rainy days:
 
@@ -41,78 +41,73 @@ That gap is what this benchmark is built to measure. It is asserted as a unit te
 
 | | Question |
 |---|---|
-| **RQ1** | Across ~40 methods (Markov chains → gradient boosting → transformers → graph networks → weather foundation models), how much do models disagree in *probability*, in *which* days they miss, and in how *calibrated* they are? Does the accuracy winner also win on calibration? |
-| **RQ2** | Run one identical pipeline over three independent predictor sources. **Does the model ranking survive a change of reanalysis?** If not, published leaderboards are partly an artefact of predictor choice. |
-| **RQ3** | In a downstream reservoir/irrigation decision environment, which forecast produces the best *outcome* — the most accurate model, or the best-calibrated one? |
-
-RQ2 comes nearly free: the multi-source stack has to exist anyway, because the foundation models cannot consume the same inputs as the tabular models (see [E7](#data-routing)).
+| **RQ1** | Across 34 forecasting methods (from Markov chains to gradient boosting, sequence models and a graph network), how much do models disagree, and how *calibrated* are they? |
+| **RQ2** | With different predictor sources (ERA5, NASA POWER, IMDAA), **does the model ranking survive a change of reanalysis?** |
+| **RQ3** | In a stylised reservoir decision problem, how much is each forecast worth? |
 
 ---
 
 ## Data
 
-All sources are India-specific and authoritative. Combined span: **1901–2025**. Full provenance and attribution in [`data/README.md`](data/README.md).
+Full provenance and attribution in [`data/README.md`](data/README.md).
 
 | ID | Source | Authority | Coverage | Resolution | Role |
 |---|---|---|---|---|---|
 | **D1** | [Gridded daily rainfall](https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html) | India Meteorological Department | **1901–2024** | 0.25°, 135×129 grid | **The label** — rain-gauge based, the national reference product |
 | **D2** | [IMDAA reanalysis](https://rds.ncmrwf.gov.in/datasets) (IndiaWeatherBench copy) | NCMRWF / Ministry of Earth Sciences | 1990–2020, 6-hourly | 1.08° (the 12 km original needs a portal account) | India-specific reanalysis predictors |
-| **D3** | [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | NASA Langley (MERRA-2) | daily 1981–2024, hourly 2001–2024 | ~0.5° | Near-real-time predictors; the only source that reaches today |
-| **D4** | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | ECMWF / Copernicus | hourly 2001–2024 | 0.25° | Live serving + third predictor source |
-| **D5** | ENSO · IOD · MJO indices | NOAA PSL | Niño3.4, SOI, DMI monthly; OMI daily from 1991 | — | Teleconnection context |
+| **D3** | [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) | NASA Langley (MERRA-2) | daily 1981–2024, hourly 2001–2024 | ~0.5° | Reanalysis predictors |
+| **D4** | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | ECMWF / Copernicus | hourly 2001–2024 | 0.25° | Reanalysis predictors and the live forecast |
+| **D5** | ENSO · IOD indices | NOAA PSL | Niño3.4, SOI, DMI monthly | — | Teleconnection context |
 
 **Acquired (Phase 1, closed 2026-12-02):** 34 stations (Port Blair has no IMD gauge data), every source checked against a schema with no gaps in the hourly series. Hourly predictors are cut at the IMD rainfall day (24 h ending 08:30 IST), so no predictor overlaps the day being forecast.
 
-### Data routing
+### Which data each part uses
 
-Each experiment draws from the source that is *correct* for it. **D1 is always the label**, so every result is comparable.
+D1 is always the label.
 
-| Experiment | Predictors | Why this source |
-|---|---|---|
-| **E0** Baselines (Markov chain, HMM, extreme value theory) | D1 only | Needs rainfall alone — uses the full 124-year record, so climatology and return levels are stable |
-| **E1** Main benchmark | D2 + D5 | Richest India-specific predictor set |
-| **E2** **Source ablation (RQ2)** | D2 vs D3 vs D4 | Identical pipeline, three sources |
-| **E3** Operational model | D3 + D4 | IMDAA stops at 2020 and can never serve live |
-| **E5** Nowcasting (ConvLSTM, SmaAt-UNet) | D1 grid | These consume the rainfall *field*, not station points |
-| **E6** Graph networks | D2 at nodes | Needs simultaneous multi-site fields |
-| **E7** Weather foundation models | **D4 (ERA5)** | Prithvi-WxC / ClimaX / Aurora are pretrained on ERA5 and MERRA-2 — they *cannot* take IMDAA without regridding. **This is what forces the multi-source design.** |
+| Part | Predictors |
+|---|---|
+| Statistical baselines | Rain history and season |
+| Main benchmark | Rain history, ERA5 and NASA POWER, 2001–2024 |
+| Predictor-source comparison | ERA5, NASA POWER and IMDAA (IMDAA to 2020) |
+| Graph network | The same daily channels at all cities |
+| Foundation-model probe | ERA5 grid, 5.625°, 2001–2022 |
+| Live 5-day forecast | ERA5 for training, Open-Meteo forecast data when live |
 
 ### Target definitions
 
-Following **IMD conventions**, not the Australian ones common in the literature:
-
-- **Binary** — rain if rainfall(t+1) ≥ **2.5 mm** (the IMD "rainy day" standard); 1.0 mm also reported for comparability
-- **Regression** — `rainfall_mm(t+1)`, log1p or Tweedie (zero-inflated, heavy-tailed)
-- **Ordinal** — IMD's six official intensity categories: No rain · Light · Moderate · Heavy · Very heavy · Extremely heavy
-- **Extreme** — ≥ 64.5 mm (~1–2% positives)
-
-Encoded once in [`src/indiarain/config.py`](src/indiarain/config.py) and verified by parametrised tests.
+The forecast target is **rain or no rain**: rainfall on day t+1 of at least **2.5 mm**, the IMD "rainy day" standard.
+Heavy rain (64.5 mm or more) is reported separately as a detection rate. IMD thresholds are defined in
+[`src/indiarain/config.py`](src/indiarain/config.py) and covered by tests.
 
 ---
 
 ## Methods
 
-| Tier | Family |
+| Tier | Built |
 |---|---|
-| **M0** | Persistence · climatology · **Markov chains** · HMM · ARIMA/SARIMA · **extreme value theory (GEV/POT)** · Tweedie GLM · **EMOS** |
-| **M1** | Logistic regression · LDA/QDA · k-NN · SVM · Gaussian process · decision tree · **EBM** · random forest · extra trees |
-| **M2** | **XGBoost · LightGBM · CatBoost** · **NGBoost** · TabNet · FT-Transformer · **TabPFN-v2** · stacking |
-| **M3** | 1D-CNN · TCN · LSTM/GRU · N-BEATS · **TFT** · PatchTST · iTransformer · **DLinear** · Mamba · zero-shot **Chronos / TimesFM / TabPFN-TS** |
-| **M4** | ConvLSTM · U-Net · **SmaAt-UNet** · diffusion · GCN/GAT/**STGCN**/Graph-WaveNet · **GraphCast-style mesh** |
-| **M5** | **Prithvi-WxC** (frozen encoder + probe) · ClimaX · Aurora · self-supervised pretraining · distillation |
-| **M6** | **RL:** adaptive ensemble selection (LinUCB → DQN → PPO → offline CQL) · cost-sensitive alert policy · reservoir decision environment |
+| **M0** | Persistence · climatology · Markov chains · HMM · SARIMAX · extreme-value fits (GEV/POT) · Tweedie amount baseline · EMOS-style post-processing of a multi-model ensemble |
+| **M1** | Logistic regression · elastic net · LDA/QDA · naive Bayes · k-NN · SVM (linear, RBF) · decision tree · EBM · bagging · random forest · extra trees |
+| **M2** | XGBoost · LightGBM · CatBoost · HistGradientBoosting · AdaBoost · MLP · soft vote · stacking |
+| **M3** | DLinear · GRU · LSTM · TCN · Transformer |
+| **M4** | One graph network (GRU per city with message passing between neighbouring cities) |
+| **M5** | Frozen ClimaX encoder probe · masked-day self-supervised pretraining |
+| **M6** | LinUCB model selection and alert policy · reservoir environment with tabular value iteration, DQN, PPO and CQL |
 
-**Cross-cutting:** calibration (Platt, isotonic, temperature) · **conformal prediction** · deep ensembles · SHAP/ALE · **PCMCI causal discovery** · AutoGluon as an honesty check.
+**Cross-cutting:** calibration (Platt, isotonic, temperature) · split-conformal prediction · SHAP and permutation importance · Granger tests and PCMCI.
 
 > **On reinforcement learning:** RL is deliberately *not* used for the prediction step. Next-day rain from today's observations is one-shot supervised learning with abundant labels, so "a DQN predicts rainfall" invites an obvious objection. RL is applied where it is genuinely the right tool: **ensemble selection** (which model to trust today, rewarded by a proper scoring rule) and **downstream decision-making**.
 
 ### Evaluation
 
-Meteorological verification scores alongside ML ones — **POD, FAR, CSI, Heidke Skill Score, Equitable Threat Score, Peirce Skill Score, Brier Skill Score**, Murphy's Brier decomposition — plus PR-AUC, ECE and MCE. Implemented and tested in [`src/indiarain/evaluation/metrics.py`](src/indiarain/evaluation/metrics.py).
+Brier score and Brier skill score, ROC AUC, expected calibration error, Heidke skill score, probability of
+detection and false-alarm ratio, with block-bootstrap intervals. Further scores (CSI, equitable threat,
+Peirce, Murphy decomposition, maximum calibration error) are implemented and tested in
+[`src/indiarain/evaluation/metrics.py`](src/indiarain/evaluation/metrics.py).
 
-Validation is **temporal, never random** — a random split on a time series trains on 2016 to predict 2012. Blocked/expanding CV with a ≥30-day purge gap, leave-one-station-out, leave-one-climate-zone-out, and **Friedman → Nemenyi → critical-difference diagrams** for significance. No claim of "A beats B" from a single number.
-
-Three baselines accompany every experiment so no result floats without a floor: **always-dry**, **persistence** (tomorrow = today), and **climatology** (per-station, per-month base rate).
+Validation is **temporal, never random**: expanding folds with a 30-day purge gap on 2001–2014, then
+2015–2024 as test years. Models are compared with paired intervals and a Friedman and Nemenyi
+critical-difference analysis. Climatology is the reference for skill.
 
 ---
 
@@ -227,26 +222,27 @@ Run after the test scores had been seen; settings were written into `conf/protoc
 
 ```
 india-rainfall-benchmark/
-├── conf/                  # Hydra configs: data, model, experiment, split
+├── conf/                  # protocol.yaml (frozen settings and later additions), split configs
 ├── data/                  # fetched at runtime, gitignored; README.md holds provenance
 ├── src/indiarain/
-│   ├── config.py          # paths, IMD thresholds and categories, 35 stations
-│   ├── data/              # D1-D5 loaders, regridding, schema validation
-│   ├── features/          # lags, rolling, physics, monsoon, teleconnections
-│   ├── models/            # statistical -> boosting -> sequence -> graph -> foundation
-│   ├── evaluation/        # metrics.py: meteorological scores + calibration
-│   ├── explain/           # SHAP, ALE, permutation, cross-model attribution
-│   ├── viz/               # reliability diagrams, CD diagrams, skill maps
-│   └── rl/                # ensemble-selection and reservoir environments
+│   ├── config.py          # paths, IMD thresholds, cities
+│   ├── data/              # D1-D5 loaders and schema validation
+│   ├── features/          # rain history and hourly-window features
+│   ├── models/            # baselines and the model list
+│   ├── evaluation/        # cross-validation and metrics
+│   ├── foundation/        # vendored ClimaX encoder
+│   ├── live/              # live 5-day forecast
+│   └── serve/             # replay of frozen forecasts
 ├── scripts/               # numbered pipeline stages
 ├── tests/                 # metric correctness, schema, no-leakage guards
-├── notebooks/             # narrative only, no logic
-├── results/               # metrics.csv, predictions, figures
-├── api/                   # FastAPI /predict (ONNX, zero training in request path)
-└── dashboard/             # Streamlit model-comparison dashboard
+├── results/               # metrics.csv
+├── paper/                 # IEEE-format draft, figures, tables
+├── site/                  # comparison website
+├── api/                   # FastAPI: website, replay and live forecast
+└── dashboard/             # Streamlit dashboard
 ```
 
-**Stack:** Hydra · DVC · MLflow · Optuna · pandera · ONNX · FastAPI · Streamlit · Docker
+**Stack:** scikit-learn · XGBoost · LightGBM · CatBoost · PyTorch · Optuna · pandera · FastAPI · Streamlit · ONNX (export only)
 
 ---
 
@@ -257,16 +253,12 @@ git clone https://github.com/Jayesh518/india-rainfall-benchmark.git
 cd india-rainfall-benchmark
 
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-make install
-
-cp .env.example .env     # only D2 (NCMRWF) needs credentials
-
-make data                # fetch D1-D5
-make features
-make train
-make evaluate            # -> results/metrics.csv
-make figures
+pip install -e ".[dev,boosting,deep,app,explain,tuning]"
 ```
+
+The pipeline is the numbered files in `scripts/`; each one states its inputs and outputs at the top.
+Data is not redistributed, so it has to be fetched first, and the IMDAA copy is downloaded by hand.
+The full run has not been tested from a fresh clone.
 
 Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 
@@ -294,7 +286,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **17** — Left-out items: EMOS-style, deep RL, self-supervised pretraining, PCMCI, ONNX, drift
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 184 tracked files · 132 source files · ~12,648 lines of code · 72 commits</sub>
+<sub>**Repository:** 184 tracked files · 132 source files · ~12,648 lines of code · 73 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -320,8 +312,8 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 
 ## Acknowledgements
 
-Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
+Related prior work: [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)). The IMDAA data used here is the IndiaWeatherBench copy.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-25 14:16 UTC** from commit [`10c59f6`](../../commit/10c59f6) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-25 14:25 UTC** from commit [`5a092c4`](../../commit/5a092c4) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
