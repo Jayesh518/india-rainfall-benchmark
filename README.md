@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 
 <!-- AUTO:STATUS:START -->
-**Phase:** complete · **Roadmap:** 17 / 17 phases complete (100%)
+**Phase:** complete · **Roadmap:** 18 / 18 phases complete (100%)
 
 `████████████████████` 100%
 <!-- AUTO:STATUS:END -->
@@ -208,6 +208,21 @@ the raw ERA5 grid 0.09771, plus frozen ClimaX embeddings over India 0.09775. Cli
 PCA control (difference -0.00004, 95% interval -0.00019 to 0.00011). ClimaX was pretrained on climate-model
 simulations, so this says nothing about foundation models pretrained on reanalysis.
 
+## Later additions (Phase 17, post hoc)
+
+Run after the test scores had been seen; settings were written into `conf/protocol.yaml` first
+(scripts `62`-`66`).
+
+| Item | Result |
+|---|---|
+| EMOS-style post-processing (mean and spread of 8 models) | Brier 0.0983, behind the stack (0.0979). A multi-model ensemble, not a weather ensemble |
+| Reservoir agents, LightGBM forecasts, reward per day | tabular 0.151, PPO 0.148, CQL 0.135, DQN 0.122. PPO did about as well with no forecast (0.147) |
+| Self-supervised pretraining of the Transformer | No gain with all labels (0.1005 vs 0.1004); with 10% of labels 0.1105 vs 0.1122 |
+| PCMCI, climate indices to monsoon-zone rainfall | No link from any index at FDR 0.01; the earlier Granger result is not corroborated |
+| ONNX export (day-1 LightGBM) | Matches the Python model to within 2e-7 |
+| Latency per forecast, day-1 models | under 4 ms for most; HistGB 20 ms; random forest 178 ms |
+| Drift, 2015-2024 vs 2001-2014 | All 118 features have PSI below 0.1 |
+
 ## Repository structure
 
 ```
@@ -271,14 +286,15 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **9** — Sequence models (M3)
 - [x] **10** — Spatiotemporal & graph models (M4)
 - [x] **11** — Reinforcement learning (M6)
-- [x] **12** — Foundation-model probe (frozen ClimaX encoder; self-supervised pretraining not done)
+- [x] **12** — Foundation-model probe (frozen ClimaX encoder; self-supervised pretraining added later, Phase 17)
 - [x] **13** — Causal discovery & explainability
 - [x] **14** — FastAPI + Streamlit application
 - [x] **15** — Paper & write-up (written, not submitted)
 - [x] **16** — Live 5-day forecast
+- [x] **17** — Left-out items: EMOS-style, deep RL, self-supervised pretraining, PCMCI, ONNX, drift
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 179 tracked files · 127 source files · ~12,043 lines of code · 70 commits</sub>
+<sub>**Repository:** 179 tracked files · 127 source files · ~12,048 lines of code · 71 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -307,5 +323,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-25 13:43 UTC** from commit [`1265e07`](../../commit/1265e07) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-25 14:16 UTC** from commit [`ea8a5b0`](../../commit/ea8a5b0) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->

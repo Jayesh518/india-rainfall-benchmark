@@ -262,6 +262,34 @@ Gauge rainfall and POWER are not available in real time, so a separate set of mo
 \label{fig:live}
 \end{figure}
 
+\subsection{Further Post Hoc Analyses}
+The following were run after all test scores had been seen (Table~\ref{tab:posthoc}). An EMOS-style logistic regression on the mean and spread of eight models, a multi-model rather than a weather ensemble, scored 0.0983, behind the stack at 0.0979. In the reservoir problem, with LightGBM forecasts, proximal policy optimisation (PPO) came closest to the tabular agent, while double deep Q-learning (DQN) and conservative Q-learning (CQL) fell short; PPO did about as well without any forecast, so it made little use of the forecast. Masked-day self-supervised pretraining of the Transformer did not help with all labels, but with a random 10\% of labels it lowered the Brier score by 0.0017 (95\% interval 0.0010--0.0026). A PCMCI search over monthly Ni\~no3.4, SOI, dipole mode index and monsoon-zone rainfall, lags 1--6, found no link from an index to rainfall at a false-discovery-rate level of 0.01, so it does not corroborate the Granger result above.
+
+\begin{table}[!t]
+\caption{Post Hoc Additions}
+\label{tab:posthoc}
+\centering
+\begin{tabular}{lc}
+\toprule
+Method & Result \\
+\midrule
+\multicolumn{2}{l}{\emph{Brier score, 2015--2024}} \\
+Stack (reference) & 0.0979 \\
+EMOS-style, eight models & 0.0983 \\
+Transformer, all labels, scratch & 0.1004 \\
+Transformer, all labels, pretrained & 0.1005 \\
+Transformer, 10\% labels, scratch & 0.1122 \\
+Transformer, 10\% labels, pretrained & 0.1105 \\
+\midrule
+\multicolumn{2}{l}{\emph{Reservoir reward per day, LightGBM forecasts}} \\
+Tabular value iteration & 0.151 \\
+PPO & 0.148 \\
+CQL & 0.135 \\
+DQN & 0.122 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Limitations}
 \begin{itemize}
 \item Preliminary runs had scored 2015--2024 before the protocol was frozen; the reported numbers supersede them, but the test years were not entirely unseen by the author.
@@ -269,7 +297,7 @@ Gauge rainfall and POWER are not available in real time, so a separate set of mo
 \item Reanalysis-based results are hindcasts; they are not operational skill.
 \item The target is occurrence at 34 grid cells, not rainfall amount or a spatial field.
 \item Only boosted models were tuned by search; other methods use fixed settings.
-\item No ensemble post-processing baseline was possible without a forecast ensemble, and policy-gradient reinforcement learning was not tested.
+\item No weather forecast ensemble was available, so ensemble post-processing was tested only on a multi-model ensemble. Deep reinforcement learning used fixed settings and budgets; its shortfall may reflect too little tuning.
 \item In the real-time benchmark, seven further learners were run at horizons of one, three and five days only.
 \end{itemize}
 
