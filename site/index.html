@@ -120,14 +120,19 @@
 <section id="replay"><div class="wrap">
   <div class="eyebrow">6 &middot; Replay a day</div>
   <h2>Pick a city. Pick a day. Ask all of them.</h2>
-  <p class="lede">These are real forecasts from 2020. Eleven models gave their chance of rain for the next day. Slide through the year, then reveal what actually happened.</p>
+  <p class="lede">Type a city and a day from 2020. You get the one answer we stand behind, then all eleven models side by side, and the reasons we picked that answer over the others.</p>
   <div class="rp-top">
+    <input id="rpType" list="rpCities" placeholder="Type a city, e.g. Chennai" autocomplete="off" aria-label="Type a city name">
+    <datalist id="rpCities"></datalist>
     <select id="rpCity" aria-label="City"></select>
     <input id="rpDay" type="range" min="0" max="365" value="196" aria-label="Day of 2020">
     <b id="rpDate" class="mono"></b>
     <button class="pbtn" id="rpBtn"><span class="bar"></span><span class="lbl">Reveal tomorrow</span></button>
   </div>
   <div class="card weather reveal-hide" id="rpWeather"></div>
+  <div class="card verdict" id="rpVerdict"></div>
+  <div class="card strip" id="rpStrip"></div>
+  <div class="card why" id="rpWhy"></div>
   <div class="rp-grid" id="rpGrid"></div>
   <div class="card" style="margin-top:16px"><div class="muted" style="font-size:13px">Chance of rain across the year (best model)</div><svg class="spark" id="rpSpark" viewBox="0 0 800 64" preserveAspectRatio="none"></svg></div>
 </div></section>

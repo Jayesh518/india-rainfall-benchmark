@@ -15,7 +15,7 @@ async function boot() {
   rainCanvas($("#rain"));
   $$(".magnetic").forEach((b) => magnetic(b));
   $$("section .wrap").forEach((w) => { w.classList.add("reveal"); onVisible(w, (n) => n.classList.add("in")); });
-  const names = ["models", "pairs", "stations", "ablation", "reliability", "calibration", "replay", "decisions", "explain"];
+  const names = ["models", "pairs", "stations", "ablation", "reliability", "calibration", "replay", "decisions", "explain", "why", "drivers"];
   const loaded = await Promise.all(names.map(getJSON));
   names.forEach((n, i) => (D[n] = loaded[i]));
   heroStats(); race(); modelCards(); mapSection(); sources(); calibration(); replay(); decisions(); explain(); limits(); globalSearch();
@@ -263,18 +263,105 @@ function replay() {
     $("#rpGrid").replaceChildren(...R.models.map((m, k) => el("div", { class: "drop-gauge" },
       el("div", { class: "tank" }, el("div", { class: "water", style: { height: probs[k] * 100 + "%" } })), el("b", {}, pct(probs[k], 0)), el("small", {}, R.names[k]))));
     const w = $("#rpWeather"), wet = st.y[i] === 1, spread = Math.sqrt(probs.reduce((a, p) => a + (p - probs.reduce((x, y) => x + y) / probs.length) ** 2, 0) / probs.length);
-    w.classList.remove("show");
+    w.classList.remove("show"); $("#rpStrip").classList.remove("revealed");
     w.replaceChildren(el("div", { class: "big" }, wet ? "\u2614" : "\u2600\uFE0F"), el("div", {}, el("h3", {}, st.y[i] < 0 ? "No record" : wet ? `It rained: ${Number(st.mm[i]).toFixed(1)} mm` : "It stayed dry"),
       el("div", { class: "muted" }, `Models ${spread < 0.05 ? "agreed" : spread < 0.1 ? "mostly agreed" : "disagreed"} (spread ${(spread * 100).toFixed(0)} points). Climatology said ${pct(probs[10], 0)}.`)));
+    ask(c, i, probs, st);
     const sp = $("#rpSpark"), n = R.days.length, X = (j) => (j / (n - 1)) * 800, Y = (p) => 60 - p * 56;
     sp.replaceChildren(el("svg:polyline", { fill: "none", stroke: "var(--accent)", "stroke-width": 1.6, points: st.p[0].map((p, j) => `${X(j)},${Y(p / 1000)}`).join(" ") }),
       ...st.y.map((y, j) => (y === 1 ? el("svg:line", { x1: X(j), x2: X(j), y1: 62, y2: 56, stroke: "var(--blue)", "stroke-width": 1.2 }) : null)),
       el("svg:line", { x1: X(i), x2: X(i), y1: 0, y2: 64, stroke: "var(--amber)", "stroke-width": 2 }));
   };
-  [sel, day].forEach((n) => n.addEventListener("input", draw));
-  $("#rpBtn").addEventListener("click", async () => { await progressButton($("#rpBtn"), "Reveal tomorrow", async () => $("#rpWeather").classList.add("show"), "Revealed \u2713", 1100); });
+  const typed = $("#rpType");
+  $("#rpCities").replaceChildren(...cities.map((c) => el("option", { value: c })));
+  const sync = () => { typed.value = sel.value; };
+  typed.addEventListener("input", () => {
+    const q = typed.value.trim().toLowerCase(), hit = cities.find((c) => c.toLowerCase() === q) || (q.length >= 3 ? cities.find((c) => c.toLowerCase().startsWith(q)) : null);
+    if (hit) { sel.value = hit; draw(); }
+  });
+  typed.addEventListener("change", sync);
+  typed.addEventListener("focus", () => typed.select());
+  [sel, day].forEach((n) => n.addEventListener("input", () => { sync(); draw(); }));
+  $("#rpBtn").addEventListener("click", async () => { await progressButton($("#rpBtn"), "Reveal tomorrow", async () => { $("#rpWeather").classList.add("show"); $("#rpStrip").classList.add("revealed"); }, "Revealed \u2713", 1100); });
   draw();
-  window.__selectReplayCity = (c) => { sel.value = c; draw(); };
+  sync();
+  window.__selectReplayCity = (c) => { sel.value = c; sync(); draw(); };
+}
+
+/* ---------- 6b. ask a city: the answer, all models, and why this one ---------- */
+const MODEL_FAM = () => Object.fromEntries(D.models.models.map((m) => [m.key, m.family]));
+function humanFeat(f) {
+  if (FEATURE_NAMES[f]) return FEATURE_NAMES[f];
+  let m;
+  if ((m = f.match(/^r_lag(\d+)$/))) return +m[1] === 0 ? "Rain yesterday" : `Rain ${+m[1] + 1} days ago`;
+  if ((m = f.match(/^r_wet_lag(\d+)$/))) return +m[1] === 0 ? "Was yesterday wet" : `Was it wet ${+m[1] + 1} days ago`;
+  const pre = { e_: "ERA5 ", p_: "NASA POWER ", g_: "Nearby cities: ", c_: "Calendar: ", r_: "Rain: " }[f.slice(0, 2)] || "";
+  return pre + f.slice(pre ? 2 : 0).replace(/_/g, " ");
+}
+function stackVs(other) {
+  if (other === "stack") return null;
+  const [a, b] = ["stack", other].sort(), pr = D.pairs[a + "|" + b];
+  if (!pr) return null;
+  const [g, lo, hi] = pr;
+  return a === "stack" ? [g, lo, hi] : [-g, -hi, -lo];
+}
+function ask(city, i, probs, st) {
+  const R = D.replay, W = D.why, fk = MODEL_FAM(), final = probs[0], usual = probs[10];
+  const call = final >= 0.5 ? ["rain", "Likely rain"] : final < 0.2 ? ["dry", "Likely dry"] : ["toss", final >= 0.35 ? "Leans wet" : "Leans dry"];
+  const C = 2 * Math.PI * 62;
+  const circle = el("svg:circle", { cx: 75, cy: 75, r: 62, fill: "none", stroke: "var(--accent)", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": `0 ${C}` });
+  const dial = el("div", { class: "dial" }, el("svg:svg", { viewBox: "0 0 150 150" }, el("svg:circle", { cx: 75, cy: 75, r: 62, fill: "none", stroke: "rgba(255,255,255,.08)", "stroke-width": 12 }), circle), el("b", {}, pct(final, 0)));
+  requestAnimationFrame(() => requestAnimationFrame(() => circle.setAttribute("stroke-dasharray", `${C * final} ${C}`)));
+  const times = usual > 0.01 ? final / usual : null;
+  const bin = Math.min(9, Math.floor(final * 10)), rel = W.stack_reliability[bin];
+  $("#rpVerdict").replaceChildren(dial, el("div", {},
+    el("span", { class: "call " + call[0] }, call[1]),
+    el("h3", {}, `${pct(final, 0)} chance of rain tomorrow in ${city}`),
+    el("div", { class: "muted" }, `This is the Stack, our headline model. The usual chance for this date is ${pct(usual, 0)}${times ? `, so today is ${times >= 1.15 ? times.toFixed(1) + "\u00d7 more" : times <= 0.87 ? (1 / times).toFixed(1) + "\u00d7 less" : "about as"} likely than normal` : ""}.`),
+    rel && rel.wet != null ? el("div", { class: "muted", style: { marginTop: "6px" } }, `Track record: across all 34 cities, on the ${rel.n.toLocaleString()} test days when it said ${bin * 10}\u2013${bin * 10 + 10}%, it rained ${pct(rel.wet, 0)} of the time.`) : null));
+
+  /* strip of all models */
+  const order = R.models.map((k, j) => ({ k, j, name: R.names[j], p: probs[j] })).sort((a, b) => a.p - b.p);
+  const axis = el("div", { class: "axis" }), tip = el("div", { class: "tip muted" }, "Tap or hover a dot to see that model.");
+  [0, 25, 50, 75, 100].forEach((t) => { axis.append(el("div", { class: "grid", style: { left: t + "%" } }), el("div", { class: "tick", style: { left: t + "%" } }, t + "%")); });
+  const rowOf = (n) => 14 + ((n * 37) % 100) * 0.9;
+  order.forEach((o, n) => {
+    const isFinal = o.k === "stack", cs = W.city[city] ? W.city[city][o.k] : null;
+    const d = el("button", { class: "dot" + (isFinal ? " final" : ""), "aria-label": `${o.name} ${pct(o.p, 0)}`, style: { left: o.p * 100 + "%", top: (isFinal ? 50 : [20, 78, 38, 62][n % 4]) + "%", background: fam(fk[o.k]) } });
+    const show = () => tip.replaceChildren(el("b", {}, `${o.name}: ${pct(o.p, 0)}`), ` \u00b7 ${isFinal ? "this is our answer" : `${o.p > final ? "+" : ""}${((o.p - final) * 100).toFixed(0)} points from the Stack`}${cs != null ? ` \u00b7 skill in ${city}: ${pct(cs)}` : ""}`);
+    ["mouseenter", "focus", "click"].forEach((ev) => d.addEventListener(ev, show));
+    axis.append(d);
+  });
+  if (st.y[i] >= 0) axis.append(el("div", { class: "dot obs", style: { left: (st.y[i] === 1 ? 100 : 0) + "%", top: "92%", opacity: 0 }, title: "what happened" }));
+  $("#rpStrip").replaceChildren(el("div", { class: "muted", style: { fontSize: "13px" } }, "Every model's chance of rain for tomorrow. The big purple dot is the answer we stand behind; the spread shows how much the models disagree. The diamond shows what happened once you reveal it."), axis, tip);
+
+  /* why this value */
+  const stackM = D.models.models.find((m) => m.key === "stack"), rank = D.models.models.findIndex((m) => m.key === "stack") + 1;
+  const cityRows = R.models.map((k, j) => ({ k, name: R.names[j], j, sk: W.city[city] ? W.city[city][k] : 0, p: probs[j] }));
+  const cityOrder = [...cityRows].sort((a, b) => b.sk - a.sk), cityRank = cityOrder.findIndex((r) => r.k === "stack") + 1, cityBest = cityOrder[0];
+  const lg = stackVs("lightgbm"), lgText = lg ? (lg[1] > 0 || lg[2] < 0 ? "a real but tiny gap" : "statistically tied") : "";
+  const mean = probs.reduce((a, b) => a + b) / probs.length, spread = Math.sqrt(probs.slice(0, 9).reduce((a, p) => a + (p - mean) ** 2, 0) / 9);
+  const drv = (D.drivers.stations[city] || [])[i] || [];
+  const reasons = [
+    el("div", { class: "reason" }, el("h4", {}, "1. Best record overall"), el("span", { class: "n" }, `#${rank} of ${D.models.models.length}`),
+      el("p", {}, `Across ${D.models.n_test_days.toLocaleString()} unseen days the Stack scores skill ${pct(stackM.bss)}. LightGBM, its closest rival, is ${lgText}. Every model was frozen before the test years were opened, so this ranking is not tuned to the answers.`)),
+    el("div", { class: "reason" }, el("h4", {}, `2. Fair in ${city}`), el("span", { class: "n" }, `#${cityRank} of ${cityRows.length}`),
+      el("p", {}, cityBest.k === "stack" ? `Here the Stack is also the best of the eleven.` : `${cityBest.name} scores ${((cityBest.sk - W.city[city].stack) * 100).toFixed(1)} points higher in this one city. We do not switch per city: that gap is the size luck produces, and picking winners after the fact would overstate skill.`)),
+    el("div", { class: "reason" }, el("h4", {}, "3. Models " + (spread < 0.05 ? "agree today" : spread < 0.1 ? "mostly agree" : "disagree today")), el("span", { class: "n" }, `${(spread * 100).toFixed(0)} pts`),
+      el("p", {}, spread < 0.05 ? "When they all say the same thing, the choice hardly matters." : "When they differ, a blend that learned how much to trust each one is safer than betting on any single model.")),
+  ];
+  const drvBox = drv.length ? el("div", {}, el("h4", { style: { margin: "18px 0 0", fontSize: "15px" } }, "What pushed the number (from LightGBM, the Stack's biggest ingredient)"),
+    el("div", { class: "drv" }, ...drv.map(([f, c]) => el("span", { class: c > 0 ? "up" : "dn" }, `${humanFeat(D.drivers.features[f])} ${c > 0 ? "\u2192 rain" : "\u2192 dry"}`)))) : null;
+  const maxSk = Math.max(...cityRows.map((r) => r.sk), 0.01);
+  const ranking = el("div", { class: "rank" }, el("h4", { style: { margin: "18px 0 4px", fontSize: "15px" } }, `Why not the others? Skill in ${city}, and the overall verdict against the Stack`),
+    ...cityOrder.map((r) => {
+      const v = stackVs(r.k), small = v && Math.abs(v[0]) < 0.0006;
+      const verdict = r.k === "stack" ? "our answer" : !v ? "" : v[1] > 0 ? (small ? "slightly behind" : "clearly behind") : v[2] < 0 ? (small ? "slightly ahead" : "clearly ahead") : "tied overall";
+      return el("div", { class: "rk" + (r.k === "stack" ? " me" : "") }, el("span", {}, r.name),
+        el("div", { class: "bar" }, el("i", { style: { width: Math.max(2, r.sk / maxSk * 100) + "%", background: fam(fk[r.k]) } })),
+        el("span", { class: "mono" }, pct(r.sk)), el("span", { class: "gap muted" }, verdict));
+    }));
+  $("#rpWhy").replaceChildren(el("h3", {}, "Why this value, and not another model's"), el("div", { class: "reasons" }, ...reasons), drvBox, ranking);
 }
 
 /* ---------- 7. decisions ---------- */

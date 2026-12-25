@@ -150,6 +150,47 @@ def main() -> int:
             "p": [[int(round(float(v) * 1000)) if v == v else -1 for v in (g[m + "_cal"] if m + "_cal" in g else g[m])]
                   for m in REPLAY]}
     dump("replay.json", replay)
+
+    # ---- "why this value": per-city track record, reliability of the headline model, per-day drivers ----
+    city = {}
+    for st, g in t.groupby("station"):
+        yy, rr = g["y"].to_numpy(), g["climatology"].to_numpy()
+        base = np.mean((rr - yy) ** 2)
+        city[st] = {m: round(float(1 - np.mean((np.clip(g[m + "_cal"] if m + "_cal" in g else g[m], cv.EPS, 1 - cv.EPS) - yy) ** 2) / base), 4)
+                    for m in REPLAY}
+        city[st]["_wet_rate"] = round(float(yy.mean()), 4)
+    head = prob("stack")
+    bins = np.clip((head * 10).astype(int), 0, 9)
+    rel = [{"lo": b / 10, "hi": (b + 1) / 10, "n": int((bins == b).sum()), "wet": round(float(y[bins == b].mean()), 4) if (bins == b).any() else None}
+           for b in range(10)]
+    dump("why.json", {"city": city, "stack_reliability": rel, "headline": "stack"})
+
+    import json as _json
+    from indiarain.config import DATA_PROCESSED
+    from indiarain.features.sets import feature_set
+    from indiarain.models import zoo
+
+    fdf = pd.read_parquet(DATA_PROCESSED / "features_v2.parquet")
+    fdf = fdf[fdf["y"].notna()].reset_index(drop=True)
+    feats = feature_set("R+ERA5+POWER", list(fdf.columns))
+    tuned = _json.loads((RES / "tuned_params.json").read_text())["lightgbm"]
+    tr = fdf["date"] <= "2014-12-01"
+    lg = zoo.make("lightgbm", tuned, 0).fit(fdf.loc[tr, feats].to_numpy(np.float32), fdf.loc[tr, "y"].to_numpy())
+    r20f = fdf[(fdf["date"] >= "2020-01-01") & (fdf["date"] <= "2020-12-31")].sort_values(["station", "date"]).reset_index(drop=True)
+    contrib = lg.booster_.predict(r20f[feats].to_numpy(np.float32), pred_contrib=True)[:, :-1]
+    drivers = {"features": feats, "stations": {}}
+    for st, idx in r20f.groupby("station").indices.items():
+        dmap = {d: i for i, d in enumerate(r20f.loc[idx, "date"].dt.strftime("%Y-%m-%d"))}
+        out = []
+        for d in days:
+            if d not in dmap:
+                out.append([])
+                continue
+            c = contrib[idx[dmap[d]]]
+            top = np.argsort(-np.abs(c))[:4]
+            out.append([[int(j), int(round(c[j] * 100))] for j in top])
+        drivers["stations"][st] = out
+    dump("drivers.json", drivers)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
     return 0
 
