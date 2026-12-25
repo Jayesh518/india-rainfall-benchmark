@@ -23,7 +23,7 @@ function rail() {
 }
 
 const PARTS = [
-  { id: "gauge", x: 80, y: 70, label: "Rain gauges", tip: "India Meteorological Department records: the truth we score against." },
+  { id: "gauge", x: 80, y: 70, label: "IMD rainfall", tip: "The India Meteorological Department's gridded rain-gauge analysis: the truth we score against." },
   { id: "era", x: 80, y: 170, label: "ERA5", tip: "Reanalysis of past weather from the European centre." },
   { id: "power", x: 80, y: 270, label: "NASA POWER", tip: "Satellite-informed daily and hourly weather." },
   { id: "imdaa", x: 80, y: 370, label: "IMDAA", tip: "India's own regional reanalysis, available to 2020." },

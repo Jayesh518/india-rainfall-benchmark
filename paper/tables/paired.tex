@@ -1,0 +1,15 @@
+\begin{tabular}{llcc}
+\toprule
+A & B & Brier gain of A & 95\% interval \\
+\midrule
+Stack & Logistic & 0.00375 & [0.00331, 0.00429] \\
+Stack & Markov chain & 0.01236 & [0.01096, 0.01400] \\
+Stack & Climatology & 0.02132 & [0.01870, 0.02439] \\
+Stack & Persistence & 0.07339 & [0.06598, 0.08162] \\
+Markov chain & Climatology & 0.00896 & [0.00736, 0.01047] \\
+LightGBM & Logistic & 0.00369 & [0.00325, 0.00422] \\
+LightGBM & XGBoost & 0.00025 & [0.00017, 0.00034] \\
+CatBoost & LightGBM & -0.00017 & [-0.00027, -0.00007] \\
+Stack & GBM vote & 0.00009 & [0.00004, 0.00014] \\
+\bottomrule
+\end{tabular}

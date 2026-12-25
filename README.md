@@ -142,11 +142,34 @@ _Top 15 of 31 runs, ranked by BSS VS CLIM. Generated from `results/metrics.csv` 
 
 ---
 
+## Research paper
+
+**[Next-Day Rainfall Occurrence at 34 Indian Cities: A Leakage-Controlled Benchmark of 34 Forecasting Methods](paper/main.pdf)**
+(IEEE conference format, 8 pages; draft, not peer reviewed). Source: [`paper/main.tex`](paper/main.tex).
+Figures and tables are generated from the result files by [`paper/make_assets.py`](paper/make_assets.py).
+
+<p>
+<a href="paper/preview/page1.png"><img src="paper/preview/page1.png" width="24%" alt="Paper page 1"></a>
+<a href="paper/preview/page2.png"><img src="paper/preview/page2.png" width="24%" alt="Paper page 2"></a>
+<a href="paper/preview/page3.png"><img src="paper/preview/page3.png" width="24%" alt="Paper page 3"></a>
+<a href="paper/preview/page4.png"><img src="paper/preview/page4.png" width="24%" alt="Paper page 4"></a>
+<a href="paper/preview/page5.png"><img src="paper/preview/page5.png" width="24%" alt="Paper page 5"></a>
+<a href="paper/preview/page6.png"><img src="paper/preview/page6.png" width="24%" alt="Paper page 6"></a>
+<a href="paper/preview/page7.png"><img src="paper/preview/page7.png" width="24%" alt="Paper page 7"></a>
+<a href="paper/preview/page8.png"><img src="paper/preview/page8.png" width="24%" alt="Paper page 8"></a>
+</p>
+
+```bash
+python paper/make_assets.py          # rebuild figures and tables (needs the local result files)
+cd paper && tectonic main.tex        # or any LaTeX install with IEEEtran
+```
+
 ## Interactive website
 
 `site/` is a dependency-free HTML/CSS/JS comparison of the models on the frozen test years: model race,
 head-to-head verdicts, city skill map, predictor-source ablation, calibration, a day-by-day replay with
-the reasons for the headline value, and the honest limits. It is not deployed.
+the reasons for the headline value, a live five-day panel, a scroll-guided tour of the method, a model
+explorer, a page for each of the 11 model families, and a light and dark theme. It is not deployed.
 
 ```bash
 uvicorn api.main:app        # website + API at http://127.0.0.1:8000

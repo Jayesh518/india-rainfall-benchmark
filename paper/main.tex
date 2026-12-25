@@ -1,0 +1,314 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifpdftex\else % XeTeX/LuaTeX: ask for the Times clone explicitly, as IEEE requires Times
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \usepackage{unicode-math}
+  \setmathfont{texgyretermes-math.otf}
+\fi
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Next-Day Rainfall Occurrence at 34 Indian Cities:\\A Leakage-Controlled Benchmark of 34 Forecasting Methods}
+
+\author{\IEEEauthorblockN{Jayesh Chaudhari}}
+
+\maketitle
+
+\begin{abstract}
+Comparisons of machine-learning rainfall models are often hard to interpret because models see different data, different periods, or information that was not available when the forecast would have been issued. This paper benchmarks 34 forecasting methods for next-day rainfall occurrence (at least 2.5~mm) at 34 Indian cities under one set of rows, features and rules. Predictors come from rain history, ERA5, NASA POWER and IMDAA, and every input window closes before the target day can influence it. Methods are developed on 2001--2014 and scored once on 2015--2024 (124,168 station-days). A stacked ensemble and LightGBM reach Brier scores of 0.0979 and 0.0980, a Brier skill score (BSS) of 0.178 against a day-of-year climatology, compared with 0.146 for logistic regression and 0.074 for a Markov chain. Weather reanalysis improves on rain history alone by 0.0050 in Brier score; allowing late analysis windows inflates this to 0.0070. Sequence and graph networks fall between linear and boosted models, and a frozen weather foundation model adds nothing beyond a principal-component summary of the same grid. A second benchmark restricted to inputs available from a free weather interface shows that skill is small beyond two days.
+\end{abstract}
+
+\begin{IEEEkeywords}
+rainfall forecasting, monsoon, probabilistic classification, benchmark, information leakage, forecast verification, gradient boosting
+\end{IEEEkeywords}
+
+\section{Introduction}
+Whether it will rain tomorrow is a basic input to water management, agriculture and daily planning in India, where the June--September monsoon delivers most of the annual rain. Many studies report that one learning algorithm predicts rainfall better than another, yet such results depend strongly on the data, the splitting of time and the inputs that each model is allowed to see. Reanalysis products make this last point delicate: they describe past weather using observations from a window of hours, so a value stamped before the forecast target may already contain information from inside it.
+
+This work asks how much skill next-day rainfall occurrence forecasts gain over rainfall history, which methods deliver it, and whether the source of the weather predictors changes the answer. The contributions are:
+\begin{itemize}
+\item a benchmark in which 34 methods share the same station-days, features and protocol, with test years scored once;
+\item an explicit information cut-off for reanalysis inputs and a measurement of what ignoring it would add;
+\item paired block-bootstrap comparisons, calibration and conformal coverage, attribution and decision-value analyses; and
+\item a companion five-day benchmark restricted to inputs that are available in real time from a public interface.
+\end{itemize}
+
+\section{Related Work}
+Forecast probabilities are verified with proper scores such as the Brier score \cite{brier1950,gneiting2007}, and classifiers compared over many data sets with rank-based tests \cite{demsar2006}. For tabular problems, tree ensembles such as random forests \cite{breiman2001}, gradient boosting \cite{friedman2001}, XGBoost \cite{chen2016}, LightGBM \cite{ke2017} and CatBoost \cite{prokhorenkova2018} remain strong baselines and often outperform deep networks \cite{grinsztajn2022}. Recurrent networks \cite{hochreiter1997}, Transformers \cite{vaswani2017} and simple linear forecasters \cite{zeng2023} are common for sequences. Recently, large pretrained weather models have appeared, including ClimaX \cite{nguyen2023}, alongside standard evaluation suites for global gridded forecasting \cite{rasp2024}. These target gridded fields and continuous variables; the present study concerns a binary event at point locations.
+
+\section{Data}
+\subsection{Target}
+The target is rainfall of at least 2.5~mm, the India Meteorological Department (IMD) definition of a rainy day, in the 24~h ending 08:30~IST on the day after issue. It is taken from the IMD $0.25^{\circ}$ daily gridded rainfall product built from rain gauges \cite{pai2014}; each city uses the nearest grid cell with data. Of 35 candidate cities, Port Blair has no valid cell and is excluded. The 34 cities span the climate zones shown in Fig.~\ref{fig:composition} and Fig.~\ref{fig:cities}. Over 2001--2024, 20.2\% of station-days are rainy, with a strong seasonal cycle (Fig.~\ref{fig:monthly}).
+
+\subsection{Predictors}
+Table~\ref{tab:sources} lists the sources. ERA5 \cite{hersbach2020} was retrieved at the city coordinates through Open-Meteo \cite{zippenfenig2023}. IMDAA is a regional reanalysis for the Indian monsoon \cite{rani2021}; a $1.08^{\circ}$ copy covering data to 2020 is used. ENSO and Indian Ocean Dipole \cite{saji1999} indices were tested and dropped during development because they did not improve out-of-fold skill at the daily scale.
+
+\begin{table}[!t]
+\caption{Data Sources}
+\label{tab:sources}
+\centering
+\begin{tabular}{lll}
+\toprule
+Source & Content & Period used \\
+\midrule
+IMD gridded \cite{pai2014} & daily rainfall (target, history) & 1901--2024 \\
+ERA5 \cite{hersbach2020} & hourly reanalysis at cities & 2001--2024 \\
+NASA POWER & hourly, MERRA-2 based & 2001--2024 \\
+IMDAA \cite{rani2021} & 6-hourly regional reanalysis & 2001--2020 \\
+NOAA indices & Ni\~no3.4, SOI, DMI & monthly \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{composition}
+\caption{Composition of the benchmark: (a) cities per climate zone; (b) share of rainy and dry station-days.}
+\label{fig:composition}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{cities}
+\caption{The 34 cities, coloured by the share of rainy days, 2001--2024. Labels are abbreviated to five letters.}
+\label{fig:cities}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{monthly}
+\caption{Share of rainy station-days by month, all cities.}
+\label{fig:monthly}
+\end{figure}
+
+\section{Methodology}
+The workflow is summarised in Fig.~\ref{fig:pipeline}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{pipeline}
+\caption{Benchmark workflow. All fitting, tuning and calibration decisions use 2001--2014.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Information Cut-Off}
+The forecast is issued at 08:30~IST (03:00~UTC), when the target window opens. ERA5 assimilation uses windows of 09--21 and 21--09~UTC, so values stamped after 21~UTC can use observations up to 09~UTC, inside the target window. MERRA-2 precipitation, which underlies POWER, is corrected with daily gauge totals. All primary reanalysis windows are therefore 24~h ending 21:00~UTC on day $t-1$. Windows ending 02~UTC on day $t$ are reported only as a sensitivity analysis. Reanalysis is not available in real time, so the main results are hindcast skills.
+
+\subsection{Splits and Fitting}
+Development uses 2001--2014 with five expanding-window folds (validation in 2005--06 through 2013--14) and a 30-day purge. Feature choice, tuning, calibration and decision thresholds use only these folds. The test years 2015--2024 were scored by one script after the models were frozen. The primary feature set has 118 inputs: rain history, calendar and station descriptors, regional rainfall state including neighbouring cities, and ERA5 and POWER windows. Stochastic learners are averaged over five seeds, and probabilities are calibrated with isotonic regression fitted on out-of-fold development predictions \cite{niculescu2005}. The stack combines base-model outputs with a meta-learner \cite{wolpert1992}.
+
+\subsection{Methods Compared}
+The methods (Fig.~\ref{fig:families}) include climatology, persistence, Markov and seasonal time-series baselines; linear, probabilistic, support-vector \cite{cortes1995}, nearest-neighbour and tree models; boosted trees including AdaBoost \cite{freund1997}; a multilayer perceptron; an explainable boosting machine; recurrent, convolutional, linear and Transformer sequence models on 30-day windows; a graph network in which each city exchanges information with its five nearest neighbours; and two ensembles.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\columnwidth]{families}
+\caption{Number of scored methods per family.}
+\label{fig:families}
+\end{figure}
+
+\subsection{Verification}
+For forecast probabilities $p_i$ and outcomes $y_i\in\{0,1\}$ the Brier score and skill score are
+\begin{equation}
+\mathrm{BS}=\frac{1}{N}\sum_{i=1}^{N}(p_i-y_i)^2,\qquad \mathrm{BSS}=1-\frac{\mathrm{BS}}{\mathrm{BS}_{\mathrm{clim}}},
+\end{equation}
+where the reference is a smoothed station day-of-year climatology fitted on development data. Area under the ROC curve (AUC), expected calibration error (ECE), Heidke skill score (HSS), probability of detection (POD) and false-alarm ratio (FAR) are also reported. Uncertainty is a year--month block bootstrap with 1000 draws. Method A is said to beat method B only if the 95\% interval of the paired Brier difference excludes zero. Ranks over cities are compared with the Friedman test and the Nemenyi critical difference (CD) \cite{demsar2006}.
+
+\section{Results}
+\subsection{Overall Skill}
+Table~\ref{tab:main} and Fig.~\ref{fig:skill} give the test results. The six best methods are ensembles and boosted trees and differ by less than 0.0004 in Brier score. Persistence (BS 0.1713) is much worse than climatology (0.1193) because it issues only certain forecasts; it is omitted from Fig.~\ref{fig:skill}. Two further baselines not listed in the table, a second-order Markov chain and a three-state hidden Markov model, scored 0.1093 and 0.1286.
+
+\begin{table*}[!t]
+\caption{Test Results, 2015--2024 (124,168 Station-Days). $^{\dagger}$Added After Test Scores Had Been Seen}
+\label{tab:main}
+\centering
+\footnotesize
+\input{tables/main}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{skill}
+\caption{Brier skill score of each method with its 95\% block-bootstrap interval.}
+\label{fig:skill}
+\end{figure}
+
+\subsection{Significance}
+Boosting and the stack beat logistic regression by 0.0037 (Table~\ref{tab:paired}). Differences among the leading boosted models are statistically detectable in some pairs but too small to matter in practice. The Friedman statistic over cities is 722, and Fig.~\ref{fig:ranks} shows that the leading group cannot be separated at the Nemenyi CD.
+
+\begin{table}[!t]
+\caption{Paired Brier Differences (Positive: A Is Better)}
+\label{tab:paired}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/paired}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{ranks}
+\caption{Mean rank of the tabular methods and baselines over the 34 cities.}
+\label{fig:ranks}
+\end{figure}
+
+\subsection{Where Skill Comes From}
+Skill varies more between places than between the leading methods (Fig.~\ref{fig:zones} and Fig.~\ref{fig:stations}). With LightGBM it is highest at Surat, Pune and Indore and about 0.12--0.13 at Madurai and Jaipur. Table~\ref{tab:strata} separates monsoon (JJAS) and other months, and reports the share of 916 heavy-rain days ($\geq 64.5$~mm) flagged at each method's operating threshold.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{zones}
+\caption{Brier skill score by climate zone and method.}
+\label{fig:zones}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{stations}
+\caption{Brier skill score by city for LightGBM and logistic regression.}
+\label{fig:stations}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Brier Score by Season, and Detection of Heavy-Rain Days}
+\label{tab:strata}
+\centering
+\input{tables/strata}
+\end{table}
+
+\subsection{Predictor Sources and the Cut-Off}
+Relative to rain history alone, ERA5 improves LightGBM by 0.0043, POWER by 0.0028 and both by 0.0050 (Fig.~\ref{fig:ablation}). With late windows the last figure becomes 0.0070, an overstatement of 40\%. On 2015--2020, IMDAA alone gives 0.0043 and all sources together 0.0061. On development folds the ranking of models is stable across sources (Kendall $\tau$ 0.79--1.00), so the choice of source changes the size of the gain more than the choice of method.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{ablation}
+\caption{Brier gain over rain history alone, with 95\% intervals, for strict and late input windows.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Calibration and Uncertainty}
+The boosted models are well calibrated without post-processing (ECE 0.002--0.004). Isotonic regression reduces the ECE of logistic regression from 0.0127 to 0.0034 (Fig.~\ref{fig:reliability}), but it raised the ECE of the multilayer perceptron from 0.0057 to 0.0106, so recalibration should be checked per model. Split-conformal prediction sets \cite{angelopoulos2023} meet their marginal targets at 90\% and 95\% but cover rainy days and monsoon months much less often (Table~\ref{tab:conformal}). Disagreement between models tracks error only through the forecast probability itself: adding model spread to $p(1-p)$ changes the AUC for identifying wrong-side forecasts from 0.8398 to 0.8399.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{reliability}
+\caption{Reliability diagrams before and after isotonic recalibration.}
+\label{fig:reliability}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Empirical Coverage of Split-Conformal Sets}
+\label{tab:conformal}
+\centering
+\input{tables/conformal}
+\end{table}
+
+\subsection{Sequence, Graph and Foundation Models}
+The sequence models score between 0.0999 and 0.1024 and do not reach the leading boosted trees. The graph network (0.0985) improves on the same network without spatial exchange (0.0997) by 0.0013, showing that neighbouring cities carry information, much of which the engineered neighbour features already give to the trees.
+
+Frozen embeddings from a $5.625^{\circ}$ ClimaX encoder \cite{nguyen2023}, pretrained on climate-model simulations, were added to LightGBM on 2015--2022 (Table~\ref{tab:foundation}). A principal-component summary of the same ERA5 grid gives a similar gain, and global embeddings reduce skill. This result applies to this coarse checkpoint and probing design only.
+
+\begin{table}[!t]
+\caption{Foundation-Model Probe, 2015--2022}
+\label{tab:foundation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/foundation}
+\end{table}
+
+\subsection{Attribution}
+Exact TreeSHAP \cite{lundberg2020} and grouped permutation agree that rain history carries the most signal, followed by ERA5 (Fig.~\ref{fig:attribution}). At the monthly scale, Ni\~no3.4 one month earlier predicts June--September rainfall anomalies over the monsoon core zone in a linear Granger test \cite{granger1969} after Holm correction ($p=0.004$); this is not a causal analysis.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{attribution}
+\caption{Attribution by predictor family for LightGBM.}
+\label{fig:attribution}
+\end{figure}
+
+\subsection{Decision Value}
+An adaptive LinUCB selector over eight models \cite{li2010} scored 0.0986, worse than LightGBM. In a cost-sensitive alert task, a fixed threshold on calibrated probabilities was not beaten by a learned state-dependent policy. In a stylised reservoir problem solved by model-based tabular reinforcement learning, LightGBM forecasts recovered about 70\% of the reward gap between no forecast and perfect foresight (Fig.~\ref{fig:reservoir}), with gains clearly above zero only at Chennai and Bengaluru. Forecast value of this kind is well established in meteorology \cite{richardson2000}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{reservoir}
+\caption{Mean daily reward in the reservoir problem, averaged over six cities. The vertical axis does not start at zero.}
+\label{fig:reservoir}
+\end{figure}
+
+\subsection{Five-Day Forecasting With Real-Time Inputs}
+Gauge rainfall and POWER are not available in real time, so a separate set of models was trained using only nine hourly variables served by a public weather interface \cite{zippenfenig2023}, with horizons $h$ of one to five days (Table~\ref{tab:live}, Fig.~\ref{fig:live}). Without gauge history the one-day LightGBM score is 0.1031, against 0.0980 in the main benchmark, and skill decays quickly. Models were trained on ERA5 but would be served with weather-model data; on 2023--2024, replacing ERA5 inputs with archived forecast-model data left the one-day LightGBM Brier score at 0.1033.
+
+\begin{table}[!t]
+\caption{Brier Score With Real-Time-Compatible Inputs, 2015--2024}
+\label{tab:live}
+\centering
+\input{tables/live}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{live}
+\caption{Skill against forecast day for four of the real-time-compatible methods.}
+\label{fig:live}
+\end{figure}
+
+\section{Limitations}
+\begin{itemize}
+\item Preliminary runs had scored 2015--2024 before the protocol was frozen; the reported numbers supersede them, but the test years were not entirely unseen by the author.
+\item AdaBoost was added after test scores had been seen and was not tuned.
+\item Reanalysis-based results are hindcasts; they are not operational skill.
+\item The target is occurrence at 34 grid cells, not rainfall amount or a spatial field.
+\item Only boosted models were tuned by search; other methods use fixed settings.
+\item No ensemble post-processing baseline was possible without a forecast ensemble, and policy-gradient reinforcement learning was not tested.
+\item A second group of seven learners planned for the real-time benchmark is not included in this version.
+\end{itemize}
+
+\section{Conclusion}
+Under common rows, features and rules, boosted trees and a stack of them are the best of 34 methods for next-day rainfall occurrence at these cities, and the differences among them are negligible. Weather reanalysis adds a real but modest gain over rain history, and careless time alignment would overstate it by about 40\%. Deep sequence, graph and pretrained weather models did not improve on the tabular leaders here. With real-time inputs alone, most of the skill is lost within two to three days. Future work should test real forecast ensembles, rainfall amounts and finer gridded inputs.
+
+\section*{Data and Code Availability}
+Code, protocol and figure scripts are available at \url{https://github.com/Jayesh518/india-rainfall-benchmark}. Raw data are not redistributed; fetch scripts and licences are documented there. IMDAA is used under CC BY-NC-SA 4.0, and ERA5-derived data contain modified Copernicus Climate Change Service information.
+
+\IEEEtriggeratref{20}
+\begin{thebibliography}{00}
+\bibitem{brier1950} G. W. Brier, ``Verification of forecasts expressed in terms of probability,'' \emph{Mon. Weather Rev.}, vol. 78, no. 1, pp. 1--3, 1950.
+\bibitem{gneiting2007} T. Gneiting and A. E. Raftery, ``Strictly proper scoring rules, prediction, and estimation,'' \emph{J. Amer. Statist. Assoc.}, vol. 102, no. 477, pp. 359--378, 2007.
+\bibitem{demsar2006} J. Dem\v{s}ar, ``Statistical comparisons of classifiers over multiple data sets,'' \emph{J. Mach. Learn. Res.}, vol. 7, pp. 1--30, 2006.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{friedman2001} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \emph{Ann. Statist.}, vol. 29, no. 5, pp. 1189--1232, 2001.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining}, 2016, pp. 785--794.
+\bibitem{ke2017} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 30, 2017, pp. 3146--3154.
+\bibitem{prokhorenkova2018} L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush, and A. Gulin, ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 31, 2018, pp. 6638--6648.
+\bibitem{grinsztajn2022} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based models still outperform deep learning on typical tabular data?'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 35, 2022, arXiv:2207.08815.
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\bibitem{vaswani2017} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 30, 2017, pp. 5998--6008.
+\bibitem{zeng2023} A. Zeng, M. Chen, L. Zhang, and Q. Xu, ``Are transformers effective for time series forecasting?'' in \emph{Proc. AAAI Conf. Artif. Intell.}, vol. 37, no. 9, 2023, pp. 11121--11128.
+\bibitem{nguyen2023} T. Nguyen, J. Brandstetter, A. Kapoor, J. K. Gupta, and A. Grover, ``ClimaX: A foundation model for weather and climate,'' in \emph{Proc. 40th Int. Conf. Mach. Learn.}, PMLR vol. 202, 2023, pp. 25904--25938.
+\bibitem{rasp2024} S. Rasp \emph{et al.}, ``WeatherBench 2: A benchmark for the next generation of data-driven global weather models,'' \emph{J. Adv. Model. Earth Syst.}, vol. 16, no. 6, 2024.
+\bibitem{pai2014} D. S. Pai, M. Rajeevan, O. P. Sreejith, B. Mukhopadhyay, and N. S. Satbhai, ``Development of a new high spatial resolution ($0.25^{\circ}\times0.25^{\circ}$) long period (1901--2010) daily gridded rainfall data set over India and its comparison with existing data sets over the region,'' \emph{Mausam}, vol. 65, no. 1, pp. 1--18, 2014.
+\bibitem{hersbach2020} H. Hersbach \emph{et al.}, ``The ERA5 global reanalysis,'' \emph{Quart. J. Roy. Meteorol. Soc.}, vol. 146, no. 730, pp. 1999--2049, 2020.
+\bibitem{zippenfenig2023} P. Zippenfenig, ``Open-Meteo.com weather API,'' Zenodo, 2023, doi: 10.5281/zenodo.7970649.
+\bibitem{rani2021} S. I. Rani \emph{et al.}, ``IMDAA: High-resolution satellite-era reanalysis for the Indian monsoon region,'' \emph{J. Climate}, 2021, doi: 10.1175/JCLI-D-20-0412.1.
+\bibitem{saji1999} N. H. Saji, B. N. Goswami, P. N. Vinayachandran, and T. Yamagata, ``A dipole mode in the tropical Indian Ocean,'' \emph{Nature}, vol. 401, no. 6751, pp. 360--363, 1999.
+\bibitem{niculescu2005} A. Niculescu-Mizil and R. Caruana, ``Predicting good probabilities with supervised learning,'' in \emph{Proc. 22nd Int. Conf. Mach. Learn.}, 2005, pp. 625--632.
+\bibitem{wolpert1992} D. H. Wolpert, ``Stacked generalization,'' \emph{Neural Netw.}, vol. 5, no. 2, pp. 241--259, 1992.
+\bibitem{cortes1995} C. Cortes and V. Vapnik, ``Support-vector networks,'' \emph{Mach. Learn.}, vol. 20, no. 3, pp. 273--297, 1995.
+\bibitem{freund1997} Y. Freund and R. E. Schapire, ``A decision-theoretic generalization of on-line learning and an application to boosting,'' \emph{J. Comput. Syst. Sci.}, vol. 55, no. 1, pp. 119--139, 1997.
+\bibitem{angelopoulos2023} A. N. Angelopoulos and S. Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol. 16, no. 4, pp. 494--591, 2023.
+\bibitem{lundberg2020} S. M. Lundberg \emph{et al.}, ``From local explanations to global understanding with explainable AI for trees,'' \emph{Nature Mach. Intell.}, vol. 2, no. 1, pp. 56--67, 2020.
+\bibitem{granger1969} C. W. J. Granger, ``Investigating causal relations by econometric models and cross-spectral methods,'' \emph{Econometrica}, vol. 37, no. 3, pp. 424--438, 1969.
+\bibitem{li2010} L. Li, W. Chu, J. Langford, and R. E. Schapire, ``A contextual-bandit approach to personalized news article recommendation,'' in \emph{Proc. 19th Int. Conf. World Wide Web}, 2010, pp. 661--670.
+\bibitem{richardson2000} D. S. Richardson, ``Skill and relative economic value of the ECMWF ensemble prediction system,'' \emph{Quart. J. Roy. Meteorol. Soc.}, vol. 126, no. 563, pp. 649--667, 2000.
+\end{thebibliography}
+
+\end{document}

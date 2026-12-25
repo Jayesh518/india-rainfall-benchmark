@@ -402,7 +402,7 @@ function explain() {
 
 function limits() {
   const items = [["Live is weaker", "The live panel uses fewer inputs than the benchmark, and its skill is small beyond day two."], ["Occurrence, not amount", "The question is rain or no rain (2.5 mm or more). How much it rains is a separate problem."],
-    ["34 cities, not a map", "Station gauges only. Rain between the stations is not evaluated."], ["Ties are real", "The top boosted models differ by less than 0.0005 Brier. Treat them as a group."],
+    ["34 cities, not a map", "One IMD grid cell per city. Rain elsewhere is not evaluated."], ["Ties are real", "The top boosted models differ by less than 0.0005 Brier. Treat them as a group."],
     ["Late additions", "AdaBoost was added after seeing test scores. The foundation-model check covers 2015\u20132022 only and added nothing over a simple summary of the same grid."], ["Not everything was tried", "No ensemble post-processing baseline, no PPO-style RL, and causal discovery used simple Granger tests."]];
   $("#limitCards").replaceChildren(...items.map(([h, p]) => el("div", { class: "card" }, el("h3", {}, h), el("p", {}, p))));
 }

@@ -38,6 +38,8 @@ db.sqlite3-journal
 # ---- Copyrighted reference papers: IEEE/Elsevier/Springer PDFs, not redistributable ----
 project research paper/
 *.pdf
+!paper/main.pdf
+!paper/figures/*.pdf
 
 # ---- Fabricated dataset: synthetic, scheduled for replacement by IMD/IMDAA data ----
 Rainfall.csv
