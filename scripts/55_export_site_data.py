@@ -93,7 +93,7 @@ def main() -> int:
                        "auc": s["auc"], "ece": s["ece"], "hss": s["hss"], "pod": s["pod"], "far": s["far"],
                        "featured": m in FEATURED})
     models.sort(key=lambda r: r["brier"])
-    dump("models.json", {"n_test_days": int(len(t)), "climatology_brier": float(np.mean((ref - y) ** 2)), "models": models})
+    dump("models.json", {"n_test_days": len(t), "climatology_brier": float(np.mean((ref - y) ** 2)), "models": models})
 
     pairs = {}
     for a in FEATURED:
@@ -108,7 +108,6 @@ def main() -> int:
             pairs[f"{a}|{b}"] = [round(g, 5), round(lo, 5), round(hi, 5)]
     dump("pairs.json", pairs)
 
-    zone = {s.name: s.zone for s in STATIONS}
     by = pd.read_csv(RES / "test_by_station.csv")
     stations = []
     for s in STATIONS:
@@ -147,7 +146,7 @@ def main() -> int:
         g = g.set_index(g["date"].dt.strftime("%Y-%m-%d")).reindex(days)
         replay["stations"][st] = {
             "y": g["y"].fillna(-1).astype(int).tolist(), "mm": g["y_mm"].fillna(0).round(1).tolist(),
-            "p": [[int(round(float(v) * 1000)) if v == v else -1 for v in (g[m + "_cal"] if m + "_cal" in g else g[m])]
+            "p": [[round(float(v) * 1000) if v == v else -1 for v in (g[m + "_cal"] if m + "_cal" in g else g[m])]
                   for m in REPLAY]}
     dump("replay.json", replay)
 
@@ -166,6 +165,7 @@ def main() -> int:
     dump("why.json", {"city": city, "stack_reliability": rel, "headline": "stack"})
 
     import json as _json
+
     from indiarain.config import DATA_PROCESSED
     from indiarain.features.sets import feature_set
     from indiarain.models import zoo
@@ -188,7 +188,7 @@ def main() -> int:
                 continue
             c = contrib[idx[dmap[d]]]
             top = np.argsort(-np.abs(c))[:4]
-            out.append([[int(j), int(round(c[j] * 100))] for j in top])
+            out.append([[int(j), round(c[j] * 100)] for j in top])
         drivers["stations"][st] = out
     dump("drivers.json", drivers)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
