@@ -53,6 +53,7 @@ packages = ["src/indiarain"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["src/indiarain/foundation/arch.py", "src/indiarain/foundation/pos_embed.py", "src/indiarain/foundation/parallelpatchembed.py"]  # vendored ClimaX (MIT)
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]

@@ -1,19 +1,18 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT license.
 
-from functools import lru_cache
+from functools import cache
 
 import numpy as np
 import torch
 import torch.nn as nn
 from timm.models.vision_transformer import Block, PatchEmbed, trunc_normal_
 
+from .parallelpatchembed import ParallelVarPatchEmbed
 from .pos_embed import (
     get_1d_sincos_pos_embed_from_grid,
     get_2d_sincos_pos_embed,
 )
-
-from .parallelpatchembed import ParallelVarPatchEmbed
 
 
 class ClimaX(nn.Module):
@@ -157,7 +156,7 @@ class ClimaX(nn.Module):
             idx += 1
         return var_embed, var_map
 
-    @lru_cache(maxsize=None)
+    @cache
     def get_var_ids(self, vars, device):
         ids = np.array([self.var_map[var] for var in vars])
         return torch.from_numpy(ids).to(device)

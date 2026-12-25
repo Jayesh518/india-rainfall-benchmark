@@ -62,8 +62,8 @@ def main() -> int:
     for arm, extra in ARMS.items():
         cols = base_cols + [c for e in extra for c in df.columns if c.startswith(e + "_")]
         x = df[cols].to_numpy(np.float32)
-        oof = cv.run_cv(lambda tr, va: zoo.make("lightgbm", tuned, 0).fit(x[dev][tr], y[dev][tr])
-                        .predict_proba(x[dev][va])[:, 1], dd["date"])
+        oof = cv.run_cv(lambda tr, va: zoo.make("lightgbm", tuned, 0).fit(x[dev][tr], y[dev][tr])  # noqa: B023 (called at once)
+                        .predict_proba(x[dev][va])[:, 1], dd["date"])  # noqa: B023
         s = cv.score(y[dev][ok], oof[ok], clim[ok])
         dev_rows.append({"arm": arm, "n_features": len(cols), "brier": s["brier"], "bss": s["bss"], "auc": s["auc"]})
         print("dev", dev_rows[-1], flush=True)
