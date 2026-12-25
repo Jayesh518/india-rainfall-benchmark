@@ -3,6 +3,9 @@ Run: uvicorn api.main:app  then open http://127.0.0.1:8000"""
 
 from __future__ import annotations
 
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
@@ -10,7 +13,14 @@ from indiarain.config import ROOT
 from indiarain.live import serve as live
 from indiarain.serve import replay
 
-app = FastAPI(title="India next-day rain benchmark (replay)", version="0.1")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    threading.Thread(target=live.warm_up, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="India next-day rain benchmark (replay)", version="0.1", lifespan=lifespan)
 
 
 @app.get("/stations")

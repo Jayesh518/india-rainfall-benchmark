@@ -4,6 +4,7 @@ training, run the saved models. Only city coordinates are sent to the API."""
 from __future__ import annotations
 
 import json
+import threading
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -22,6 +23,7 @@ CACHE_SECONDS = 1800
 _META = {s.name: s for s in STATIONS if s.name != "Port Blair"}
 _cache: dict[str, tuple[float, dict]] = {}
 _bundles: dict[int, dict] = {}
+_load_lock = threading.Lock()
 
 
 class LiveError(RuntimeError):
@@ -69,13 +71,38 @@ def feature_row(hourly: pd.DataFrame, t: pd.Timestamp, clim: dict) -> pd.DataFra
     return row
 
 
+def _single_thread(model) -> None:
+    """One row per call: thread pools only add waiting, badly so on a busy machine."""
+    # only n_jobs: a fitted CatBoost refuses any change, and it has no such key
+    keys = [k for k in model.get_params() if k.endswith("n_jobs") and "logisticregression" not in k]
+    if keys:
+        model.set_params(**dict.fromkeys(keys, 1))
+
+
 def bundle(h: int) -> dict:
-    if h not in _bundles:
-        f = MODEL_DIR / f"h{h}.joblib"
-        if not f.exists():
-            raise LiveError("live models are not built yet: run scripts/60_save_live_models.py")
-        _bundles[h] = joblib.load(f)
+    with _load_lock:
+        if h not in _bundles:
+            f = MODEL_DIR / f"h{h}.joblib"
+            if not f.exists():
+                raise LiveError("live models are not built yet: run scripts/60_save_live_models.py")
+            b = joblib.load(f)
+            for m in b["models"].values():
+                for e in m["estimators"]:
+                    _single_thread(e)
+            _bundles[h] = b
     return _bundles[h]
+
+
+def warm_up() -> None:
+    """Load every horizon and predict once, so the first visitor does not wait for it."""
+    for h in lf.HORIZONS:
+        try:
+            b = bundle(h)
+        except LiveError:
+            return
+        for m in b["models"].values():
+            for e in m["estimators"]:
+                e.predict_proba(np.zeros((1, len(m["columns"])), np.float32))
 
 
 def predict_horizon(row: pd.DataFrame, h: int) -> dict[str, float]:

@@ -280,6 +280,27 @@ footer { padding: 70px 0 120px; color: var(--muted); font-size: 14px; text-align
 .why .drv { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .why .drv span { padding: 6px 12px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.05); }
 .why .drv span.up { border: 1px solid var(--blue); } .why .drv span.dn { border: 1px solid var(--amber); }
-@media (max-width: 700px) { .verdict { grid-template-columns: 1fr; justify-items: center; text-align: center; } .why .rk { grid-template-columns: 90px 1fr 54px; } .why .rk .gap { display: none; } }
+@media (max-width: 700px) { .verdict { grid-template-columns: 1fr; justify-items: center; text-align: center; } .why .rk { grid-template-columns: 90px 1fr 54px; } .why .rk .gap { grid-column: 2 / -1; margin-top: -6px; font-size: 12px; } }
 
 .strip.revealed .dot.obs { opacity: 1 !important; transition: opacity .6s; box-shadow: 0 0 0 5px rgba(255,190,80,.25); }
+
+/* live forecast */
+.cityin, #rpType { height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; min-width: 220px; }
+.cityin:focus { outline: 2px solid var(--accent); }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.daycard { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s; }
+.daycard:hover { transform: translateY(-4px); }
+.daycard.on { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(61,220,195,.15); }
+.daycard .ic { font-size: 30px; line-height: 1; }
+.daycard b { font-size: 24px; }
+.fade, .why .rank h4 { margin-top: 18px; }
+.fade h4, .rank h4 { font-size: 15px; margin-bottom: 8px; }
+.fade .rk { display: grid; grid-template-columns: 120px 1fr 64px 120px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 6px; }
+.fade .bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+.fade .bar i { display: block; height: 100%; border-radius: 6px; }
+.fade .me { font-weight: 700; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 12px; }
+.wd .col { flex: none; flex-direction: column; justify-content: flex-end; height: 80px; width: 22px; border-radius: 8px; background: rgba(255,255,255,.06); display: flex; overflow: hidden; }
+.wd .col i { display: block; width: 100%; background: var(--blue); min-height: 2px; }
+@media (max-width: 700px) { .days { grid-template-columns: repeat(5, minmax(62px, 1fr)); gap: 6px; overflow-x: auto; } .daycard b { font-size: 18px; } .week { grid-template-columns: repeat(4, 1fr); } .fade .rk { grid-template-columns: 80px 1fr 54px; } .fade .rk span:last-child { display: none; } }

@@ -99,6 +99,15 @@ def main() -> int:
     sc = pd.DataFrame(rows)
     sc.to_csv(RES / "live_scores.csv", index=False)
     pd.concat(wide_all).to_parquet(RES / "live_test_preds.parquet", index=False)
+    keep = ["h", "model", "n", "brier", "bss", "auc", "ece", "gain_vs_lgbm", "gain_vs_lgbm_lo", "gain_vs_lgbm_hi"]
+    stack = {}
+    for h, g in pd.concat(wide_all).groupby("h"):
+        y, p = g["y"].to_numpy(), g["stack"].to_numpy()
+        b = np.minimum((p * 10).astype(int), 9)
+        stack[int(h)] = [{"n": int((b == i).sum()), "wet": round(float(y[b == i].mean()), 4) if (b == i).any() else None}
+                         for i in range(10)]
+    (ROOT / "site" / "data" / "live_scores.json").write_text(json.dumps(
+        {"rows": json.loads(sc[keep].round(6).to_json(orient="records")), "stack_reliability": stack}))
 
     # what live-only inputs cost at horizon 1: same rows, Phase 5 models
     p5 = pd.read_parquet(RES / "test_preds.parquet")

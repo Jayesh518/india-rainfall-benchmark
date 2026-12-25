@@ -1,5 +1,6 @@
 import { $, $$, el, sleep, fam, pct, f3, f4, getJSON, skeleton, handoff, magnetic, segmented, toggle, holdToConfirm, velocityTilt,
   liquidHeart, originMenu, searchExpand, progressButton, rainCanvas, countUp, onVisible } from "./ui.js";
+import { live } from "./live.js";
 
 const FAM_LABEL = { boosting: "Boosted trees", ensemble: "Ensemble", linear: "Linear", forest: "Forests", neural: "Neural net", deep: "Deep sequence / graph",
   baseline: "Simple baseline", kernel: "Kernel", glassbox: "Glass-box", instance: "Nearest-neighbour" };
@@ -18,7 +19,7 @@ async function boot() {
   const names = ["models", "pairs", "stations", "ablation", "reliability", "calibration", "replay", "decisions", "explain", "why", "drivers"];
   const loaded = await Promise.all(names.map(getJSON));
   names.forEach((n, i) => (D[n] = loaded[i]));
-  heroStats(); race(); modelCards(); mapSection(); sources(); calibration(); replay(); decisions(); explain(); limits(); globalSearch();
+  heroStats(); race(); modelCards(); mapSection(); sources(); calibration(); replay(); decisions(); explain(); limits(); globalSearch(); live();
 }
 
 function heroStats() {

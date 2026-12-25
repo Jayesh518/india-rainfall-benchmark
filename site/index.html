@@ -26,6 +26,7 @@
         <a href="#cities" role="menuitem">City map</a>
         <a href="#sources" role="menuitem">What data helps</a>
         <a href="#calibration" role="menuitem">Can we trust 70%?</a>
+        <a href="#live" role="menuitem">Live 5-day forecast</a>
         <a href="#replay" role="menuitem">Replay a day</a>
         <a href="#decisions" role="menuitem">Does it pay off?</a>
         <a href="#explain" role="menuitem">Why it predicts</a>
@@ -43,6 +44,7 @@
     <p>Twenty-eight models. The same data, the same rules, 34 cities and ten years the models never saw. No cherry-picking: here is who wins, by how much, and whether you should believe it.</p>
     <div class="cta-row">
       <a class="btn magnetic" href="#race">Start the race &rarr;</a>
+      <a class="btn ghost magnetic" href="#live">Forecast my city, live</a>
       <a class="btn ghost magnetic" href="#replay">Replay a real day</a>
     </div>
     <div class="stats" id="heroStats"></div>
@@ -51,6 +53,18 @@
 </header>
 
 <main>
+<section id="live"><div class="wrap">
+  <div class="eyebrow">Live &middot; next 5 days</div>
+  <h2>Will it rain in your city?</h2>
+  <p class="lede">Type a city. We pull this week's weather from a free API, run models built only on that kind of data, and show the chance of rain for five days, with the reasons. Skill fades as the days get further out, and we show you by how much.</p>
+  <div class="rp-top">
+    <input id="liveCity" list="liveCities" placeholder="Type a city, e.g. Mumbai" autocomplete="off" aria-label="City for the live forecast" class="cityin">
+    <datalist id="liveCities"></datalist>
+    <button class="pbtn" id="liveBtn"><span class="bar"></span><span class="lbl">Get forecast</span></button>
+  </div>
+  <div id="liveOut"></div>
+</div></section>
+
 <section id="race"><div class="wrap">
   <div class="eyebrow">1 &middot; The race</div>
   <h2>The test years are sealed.</h2>
