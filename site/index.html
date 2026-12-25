@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rain Race: which model predicts tomorrow's rain in India?</title>
+<meta name="description" content="Twenty-eight forecasting models, one dataset, 34 Indian cities, ten years of unseen test days. Explore who wins and why.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z%27 fill=%27%233ddcc3%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="top" aria-label="Main">
+  <a class="logo" href="#hero"><i></i> Rain Race</a>
+  <div class="nav-actions">
+    <div class="search" id="search">
+      <button type="button" id="searchBtn" aria-label="Search models and cities">&#128269;</button>
+      <input id="searchInput" type="search" placeholder="Search a model or a city" autocomplete="off" aria-label="Search">
+      <div class="results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="menu-wrap">
+      <button class="icon-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu">&#9776;</button>
+      <div class="menu" id="menu" role="menu">
+        <a href="#race" role="menuitem">The race</a>
+        <a href="#models" role="menuitem">Meet the models</a>
+        <a href="#cities" role="menuitem">City map</a>
+        <a href="#sources" role="menuitem">What data helps</a>
+        <a href="#calibration" role="menuitem">Can we trust 70%?</a>
+        <a href="#replay" role="menuitem">Replay a day</a>
+        <a href="#decisions" role="menuitem">Does it pay off?</a>
+        <a href="#explain" role="menuitem">Why it predicts</a>
+        <a href="#limits" role="menuitem">Honest limits</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">A fair fight between forecasting models</div>
+    <h1>Which model really predicts <em>tomorrow's rain</em> in India?</h1>
+    <p>Twenty-eight models. The same data, the same rules, 34 cities and ten years the models never saw. No cherry-picking: here is who wins, by how much, and whether you should believe it.</p>
+    <div class="cta-row">
+      <a class="btn magnetic" href="#race">Start the race &rarr;</a>
+      <a class="btn ghost magnetic" href="#replay">Replay a real day</a>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </div>
+  <div class="scroll-hint">scroll &darr;</div>
+</header>
+
+<main>
+<section id="race"><div class="wrap">
+  <div class="eyebrow">1 &middot; The race</div>
+  <h2>The test years are sealed.</h2>
+  <p class="lede">Every model was built using 2001&ndash;2014 only. The ten years after that were locked away and scored once. Skill means: how much better than just saying "the usual chance for this date"?</p>
+  <div class="sealed">
+    <div class="seal-overlay" id="seal">
+      <div>
+        <h3>2015&ndash;2024 &middot; sealed</h3>
+        <p>124,168 forecasts that no model has seen. Press and hold to break the seal.</p>
+        <button class="hold" id="holdBtn" aria-label="Press and hold to unseal the test results"><span>Hold to<br>unseal</span></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="metricSeg" role="group" aria-label="Metric"></div>
+      <label class="toggle-row"><button class="toggle" id="zoomToggle" role="switch" aria-checked="true" aria-label="Zoom in on the leaders"><span class="thumb"></span></button> Zoom in on the leaders</label>
+      <label class="toggle-row"><button class="toggle" id="baseToggle" role="switch" aria-checked="true" aria-label="Show simple baselines"><span class="thumb"></span></button> Include simple baselines</label>
+      <button class="btn ghost magnetic" id="replayRace" style="padding:11px 18px;font-size:14px">&#8635; Run again</button>
+    </div>
+    <div class="race" id="raceLanes"></div>
+    <div class="legend" id="raceLegend"></div>
+    <div class="callout" id="raceCallout"></div>
+  </div>
+</div></section>
+
+<section id="models"><div class="wrap">
+  <div class="eyebrow">2 &middot; Meet the models</div>
+  <h2>Pin two. Settle it.</h2>
+  <p class="lede">Tap the heart on any two models to pin them, then run a head-to-head. The verdict says whether one really beats the other or it is too close to call.</p>
+  <div class="grid" id="modelGrid"></div>
+</div></section>
+
+<section id="cities"><div class="wrap">
+  <div class="eyebrow">3 &middot; Where it works</div>
+  <h2>Some cities are easy. Some are not.</h2>
+  <p class="lede">Rain in Surat and Pune follows the monsoon clock. Gangtok and Madurai are far less predictable. Tap a city.</p>
+  <div class="toolbar"><div class="seg" id="mapSeg" role="group" aria-label="Map metric"></div></div>
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 560 590" role="img" aria-label="Map of India with skill by city"></svg>
+    <div class="card info" id="mapInfo"></div>
+  </div>
+</div></section>
+
+<section id="sources"><div class="wrap">
+  <div class="eyebrow">4 &middot; What data helps</div>
+  <h2>Weather data adds a little. Honestly.</h2>
+  <p class="lede">Rain history alone is already strong. Satellite and reanalysis data (ERA5, NASA POWER) add a measurable, but modest, extra. The cautious setting only lets models see data from before the forecast was issued.</p>
+  <div class="toolbar">
+    <label class="toggle-row"><button class="toggle" id="lateToggle" role="switch" aria-checked="false" aria-label="Allow late data"><span class="thumb"></span></button> Let models peek at data from inside tomorrow <span class="mono" style="color:var(--amber)">(cheating)</span></label>
+  </div>
+  <div class="card"><div class="tower" id="tower"></div><div id="towerNote" class="muted" style="margin-top:38px"></div></div>
+</div></section>
+
+<section id="calibration"><div class="wrap">
+  <div class="eyebrow">5 &middot; Can we trust "70%"?</div>
+  <h2>A forecast should mean what it says.</h2>
+  <p class="lede">If a model says 70% on a hundred days, it should rain on about seventy. Dots on the diagonal are honest. Switch between the raw model and the recalibrated one.</p>
+  <div class="toolbar">
+    <div class="seg" id="calModel" role="group" aria-label="Model"></div>
+    <label class="toggle-row"><button class="toggle" id="calToggle" role="switch" aria-checked="false" aria-label="Recalibrated"><span class="thumb"></span></button> Recalibrated</label>
+  </div>
+  <div class="cal-wrap">
+    <div class="card"><svg id="reliab" viewBox="0 0 420 380" role="img" aria-label="Reliability diagram"></svg></div>
+    <div class="card" id="calInfo"></div>
+  </div>
+</div></section>
+
+<section id="replay"><div class="wrap">
+  <div class="eyebrow">6 &middot; Replay a day</div>
+  <h2>Pick a city. Pick a day. Ask all of them.</h2>
+  <p class="lede">These are real forecasts from 2020. Eleven models gave their chance of rain for the next day. Slide through the year, then reveal what actually happened.</p>
+  <div class="rp-top">
+    <select id="rpCity" aria-label="City"></select>
+    <input id="rpDay" type="range" min="0" max="365" value="196" aria-label="Day of 2020">
+    <b id="rpDate" class="mono"></b>
+    <button class="pbtn" id="rpBtn"><span class="bar"></span><span class="lbl">Reveal tomorrow</span></button>
+  </div>
+  <div class="card weather reveal-hide" id="rpWeather"></div>
+  <div class="rp-grid" id="rpGrid"></div>
+  <div class="card" style="margin-top:16px"><div class="muted" style="font-size:13px">Chance of rain across the year (best model)</div><svg class="spark" id="rpSpark" viewBox="0 0 800 64" preserveAspectRatio="none"></svg></div>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <div class="eyebrow">7 &middot; Does it pay off?</div>
+  <h2>A better forecast should save water.</h2>
+  <p class="lede">We gave a reservoir operator each forecast and let a learning agent decide how much water to release before the rain. Perfect foresight is the ceiling; no forecast is the floor.</p>
+  <div class="toolbar"><div class="seg" id="resCity" role="group" aria-label="City"></div></div>
+  <div class="card"><div class="tank-row" id="tankRows"></div><div class="muted" id="resNote" style="margin-top:18px"></div></div>
+</div></section>
+
+<section id="explain"><div class="wrap">
+  <div class="eyebrow">8 &middot; Why it predicts</div>
+  <h2>What the best model is actually looking at.</h2>
+  <p class="lede">Bigger discs mean the model leaned on that kind of information more. Yesterday's rain still beats everything else.</p>
+  <div class="ripples" id="ripples"></div>
+  <div class="chips" id="topFeatures"></div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <div class="eyebrow">9 &middot; Honest limits</div>
+  <h2>What this does not prove.</h2>
+  <div class="limits" id="limitCards"></div>
+</div></section>
+</main>
+
+<div class="tray" id="tray" aria-live="polite">
+  <div class="tray-top"><div id="trayChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <button class="pbtn" id="h2hBtn"><span class="bar"></span><span class="lbl">Run head-to-head</span></button></div>
+  <div class="verdict" id="verdict"></div>
+</div>
+
+<footer><div class="wrap">Built from the frozen results of the open india-rainfall-benchmark project. Data: IMD, ERA5, NASA POWER, IMDAA. Local preview, not published.</div></footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
