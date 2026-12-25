@@ -158,7 +158,20 @@ Its data is exported from the result files by `scripts/55_export_site_data.py`.
 
 A separate benchmark that uses only inputs a free weather API can supply at forecast time (no IMD gauge
 history), for horizons of 1 to 5 days, so that it can run live. The protocol is in `conf/protocol.yaml`;
-scripts `56`-`61`. Models are still training, so no results are reported yet and the live panel is untested.
+scripts `56`-`61`. Run the site with `uvicorn api.main:app` and open http://127.0.0.1:8000.
+
+Test years 2015-2024, Brier score (lower is better):
+
+| Model | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
+|---|---|---|---|---|---|
+| LightGBM | 0.1031 | 0.1123 | 0.1159 | 0.1174 | 0.1180 |
+| Stack | 0.1032 | 0.1125 | 0.1161 | 0.1175 | 0.1181 |
+| Logistic regression | 0.1068 | 0.1147 | 0.1177 | 0.1186 | 0.1189 |
+| Climatology | 0.1191 | 0.1191 | 0.1191 | 0.1191 | 0.1191 |
+
+Skill over climatology is small beyond day 2. On 2023-2024, feeding the saved models
+archived forecast-model data instead of ERA5 changed day-1 LightGBM Brier very little
+(0.1033 both ways). A second model set for days 1, 3 and 5 is still training.
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 ## Foundation-model probe (Phase 12)
