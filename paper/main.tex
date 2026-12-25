@@ -246,7 +246,7 @@ An adaptive LinUCB selector over eight models \cite{li2010} scored 0.0986, worse
 \end{figure}
 
 \subsection{Five-Day Forecasting With Real-Time Inputs}
-Gauge rainfall and POWER are not available in real time, so a separate set of models was trained using only nine hourly variables served by a public weather interface \cite{zippenfenig2023}, with horizons $h$ of one to five days (Table~\ref{tab:live}, Fig.~\ref{fig:live}). Without gauge history the one-day LightGBM score is 0.1031, against 0.0980 in the main benchmark, and skill decays quickly. Models were trained on ERA5 but would be served with weather-model data; on 2023--2024, replacing ERA5 inputs with archived forecast-model data left the one-day LightGBM Brier score at 0.1033.
+Gauge rainfall and POWER are not available in real time, so a separate set of models was trained using only nine hourly variables served by a public weather interface \cite{zippenfenig2023}, with horizons $h$ of one to five days (Table~\ref{tab:live}, Fig.~\ref{fig:live}). Without gauge history the one-day LightGBM score is 0.1031, against 0.0980 in the main benchmark, and skill decays quickly. Models were trained on ERA5 but would be served with weather-model data; on 2023--2024, replacing ERA5 inputs with archived forecast-model data left the one-day LightGBM Brier score at 0.1033. Seven further learners (extra trees, EBM, SVM, elastic net, AdaBoost, LDA and $k$-NN) were run at horizons of one, three and five days; each had a higher Brier score than LightGBM at every one of these horizons, with 95\% paired intervals excluding zero.
 
 \begin{table}[!t]
 \caption{Brier Score With Real-Time-Compatible Inputs, 2015--2024}
@@ -270,7 +270,7 @@ Gauge rainfall and POWER are not available in real time, so a separate set of mo
 \item The target is occurrence at 34 grid cells, not rainfall amount or a spatial field.
 \item Only boosted models were tuned by search; other methods use fixed settings.
 \item No ensemble post-processing baseline was possible without a forecast ensemble, and policy-gradient reinforcement learning was not tested.
-\item A second group of seven learners planned for the real-time benchmark is not included in this version.
+\item In the real-time benchmark, seven further learners were run at horizons of one, three and five days only.
 \end{itemize}
 
 \section{Conclusion}

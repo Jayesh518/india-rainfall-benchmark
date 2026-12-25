@@ -8,9 +8,9 @@
 [![License](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 
 <!-- AUTO:STATUS:START -->
-**Phase:** 15 — Paper & write-up · **Roadmap:** 15 / 17 phases complete (88%)
+**Phase:** complete · **Roadmap:** 17 / 17 phases complete (100%)
 
-`██████████████████░░` 88%
+`████████████████████` 100%
 <!-- AUTO:STATUS:END -->
 
 ---
@@ -177,7 +177,7 @@ uvicorn api.main:app        # website + API at http://127.0.0.1:8000
 
 Its data is exported from the result files by `scripts/55_export_site_data.py`.
 
-## Live 5-day forecast (Phase 16, in progress)
+## Live 5-day forecast (Phase 16)
 
 A separate benchmark that uses only inputs a free weather API can supply at forecast time (no IMD gauge
 history), for horizons of 1 to 5 days, so that it can run live. The protocol is in `conf/protocol.yaml`;
@@ -192,9 +192,13 @@ Test years 2015-2024, Brier score (lower is better):
 | Logistic regression | 0.1068 | 0.1147 | 0.1177 | 0.1186 | 0.1189 |
 | Climatology | 0.1191 | 0.1191 | 0.1191 | 0.1191 | 0.1191 |
 
+Seven further learners (extra trees, EBM, SVM, elastic net, AdaBoost, LDA, k-NN) were run for days 1, 3
+and 5. None beat LightGBM; the best was extra trees (0.1049, 0.1164, 0.1183). The live panel serves the
+first model set.
+
 Skill over climatology is small beyond day 2. On 2023-2024, feeding the saved models
 archived forecast-model data instead of ERA5 changed day-1 LightGBM Brier very little
-(0.1033 both ways). A second model set for days 1, 3 and 5 is still training.
+(0.1033 both ways).
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 ## Foundation-model probe (Phase 12)
@@ -270,11 +274,11 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **12** — Foundation-model probe (frozen ClimaX encoder; self-supervised pretraining not done)
 - [x] **13** — Causal discovery & explainability
 - [x] **14** — FastAPI + Streamlit application
-- [ ] **15** — Paper & write-up
-- [ ] **16** — Live 5-day forecast (in progress)
+- [x] **15** — Paper & write-up (written, not submitted)
+- [x] **16** — Live 5-day forecast
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 179 tracked files · 127 source files · ~12,042 lines of code · 68 commits</sub>
+<sub>**Repository:** 181 tracked files · 127 source files · ~12,043 lines of code · 69 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -303,5 +307,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-25 11:10 UTC** from commit [`4ac790e`](../../commit/4ac790e) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-25 13:43 UTC** from commit [`86767c3`](../../commit/86767c3) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->

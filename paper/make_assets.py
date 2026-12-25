@@ -245,9 +245,10 @@ def decisions_and_probes() -> None:
 def live() -> None:
     d = csv("live_scores")
     order = [("climatology", "Climatology"), ("wet_markov", "Markov chain"), ("logistic_l2", "Logistic"), ("mlp", "MLP"), ("rf", "Random forest"), ("hist_gb", "HistGB"),
-             ("catboost", "CatBoost"), ("xgboost", "XGBoost"), ("lightgbm", "LightGBM"), ("vote_gbm", "GBM vote"), ("stack", "Stack"), ("gru", "GRU"), ("transformer", "Transformer")]
+             ("catboost", "CatBoost"), ("xgboost", "XGBoost"), ("lightgbm", "LightGBM"), ("vote_gbm", "GBM vote"), ("stack", "Stack"), ("gru", "GRU"), ("transformer", "Transformer"),
+             ("extra_trees", "Extra trees"), ("ebm", "EBM"), ("svm_rbf", "SVM (RBF)"), ("elasticnet", "Elastic net"), ("adaboost", "AdaBoost"), ("lda", "LDA"), ("knn", "k-NN")]
     piv = d.pivot_table(index="model", columns="h", values="brier")
-    table("live", ["Method", "$h{=}1$", "$h{=}2$", "$h{=}3$", "$h{=}4$", "$h{=}5$"], [[n] + [f"{piv.loc[k, h]:.4f}" for h in range(1, 6)] for k, n in order], "lccccc")
+    table("live", ["Method", "$h{=}1$", "$h{=}2$", "$h{=}3$", "$h{=}4$", "$h{=}5$"], [[n] + [f"{piv.loc[k, h]:.4f}" if piv.loc[k, h] == piv.loc[k, h] else "--" for h in range(1, 6)] for k, n in order], "lccccc")
     fig, ax = plt.subplots(figsize=(COL, 2.0))
     for k, n, c in [("stack", "Stack", "#6a54d9"), ("lightgbm", "LightGBM", "#0b8f7d"), ("logistic_l2", "Logistic", "#1b66c9"), ("gru", "GRU", "#b86b00")]:
         s = d[d.model == k].sort_values("h")
