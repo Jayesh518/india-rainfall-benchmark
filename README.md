@@ -294,7 +294,7 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **17** — Left-out items: EMOS-style, deep RL, self-supervised pretraining, PCMCI, ONNX, drift
 
 <!-- AUTO:STATS:START -->
-<sub>**Repository:** 179 tracked files · 127 source files · ~12,048 lines of code · 71 commits</sub>
+<sub>**Repository:** 184 tracked files · 132 source files · ~12,648 lines of code · 72 commits</sub>
 <!-- AUTO:STATS:END -->
 
 ---
@@ -323,5 +323,5 @@ scripts that fetch data. See [`data/README.md`](data/README.md) for required att
 Builds on [BharatBench](https://github.com/MASLABnitrkl/BharatBench) (Choudhury, Panda & Mukherjee, NIT Rourkela — [arXiv:2405.07534](https://arxiv.org/abs/2405.07534)) and [IndiaWeatherBench](https://github.com/tung-nd/IndiaWeatherBench) (Nguyen et al., UCLA — [arXiv:2509.00653](https://arxiv.org/abs/2509.00653)), which curated IMDAA for machine learning and established graph-model baselines over India.
 
 <!-- AUTO:UPDATED:START -->
-<sub>Auto-generated sections last updated **2026-12-25 14:16 UTC** from commit [`ea8a5b0`](../../commit/ea8a5b0) by `scripts/update_readme.py`.</sub>
+<sub>Auto-generated sections last updated **2026-12-25 14:16 UTC** from commit [`10c59f6`](../../commit/10c59f6) by `scripts/update_readme.py`.</sub>
 <!-- AUTO:UPDATED:END -->
