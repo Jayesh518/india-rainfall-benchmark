@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rain Race: which model predicts tomorrow's rain in India?</title>
-<meta name="description" content="Twenty-eight forecasting models, one dataset, 34 Indian cities, ten years of unseen test days. Explore who wins and why.">
+<meta name="description" content="Thirty-plus forecasting models, one dataset, 34 Indian cities, ten years of unseen test days. Explore who wins and why.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z%27 fill=%27%233ddcc3%27/%3E%3C/svg%3E">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <nav class="top" aria-label="Main">
   <a class="logo" href="#hero"><i></i> Rain Race</a>
-  <div class="nav-actions">
+  <div class="nav-actions" id="navActions">
     <div class="search" id="search">
       <button type="button" id="searchBtn" aria-label="Search models and cities">&#128269;</button>
       <input id="searchInput" type="search" placeholder="Search a model or a city" autocomplete="off" aria-label="Search">
@@ -21,7 +22,10 @@
     <div class="menu-wrap">
       <button class="icon-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Menu">&#9776;</button>
       <div class="menu" id="menu" role="menu">
+        <a href="#journey" role="menuitem">How it works</a>
         <a href="#race" role="menuitem">The race</a>
+        <a href="#explorer" role="menuitem">Explore the models</a>
+        <a href="#families" role="menuitem">Model families</a>
         <a href="#models" role="menuitem">Meet the models</a>
         <a href="#cities" role="menuitem">City map</a>
         <a href="#sources" role="menuitem">What data helps</a>
@@ -41,7 +45,7 @@
   <div class="wrap">
     <div class="eyebrow">A fair fight between forecasting models</div>
     <h1>Which model really predicts <em>tomorrow's rain</em> in India?</h1>
-    <p>Twenty-eight models. The same data, the same rules, 34 cities and ten years the models never saw. No cherry-picking: here is who wins, by how much, and whether you should believe it.</p>
+    <p>Over thirty models. The same data, the same rules, 34 cities and ten years the models never saw. No cherry-picking: here is who wins, by how much, and whether you should believe it.</p>
     <div class="cta-row">
       <a class="btn magnetic" href="#race">Start the race &rarr;</a>
       <a class="btn ghost magnetic" href="#live">Forecast my city, live</a>
@@ -66,6 +70,14 @@
   <p class="muted" style="font-size:13px;margin-top:12px">The models learned from ERA5 reanalysis but run on weather-model data. We checked on 2023&ndash;2024: day-1 error was about the same on both (Brier 0.1033 each, lower is better).</p>
 </div></section>
 
+<section id="journey"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>From raw weather to a fair score.</h2>
+  <p class="lede">Scroll. The diagram follows along, and every part can be tapped.</p>
+  <div class="journey"><div class="card jstage" id="journeyStage"></div><div id="journeySteps"></div></div>
+  <div class="numgrid" id="numGrid"></div>
+</div></section>
+
 <section id="race"><div class="wrap">
   <div class="eyebrow">1 &middot; The race</div>
   <h2>The test years are sealed.</h2>
@@ -88,6 +100,22 @@
     <div class="legend" id="raceLegend"></div>
     <div class="callout" id="raceCallout"></div>
   </div>
+</div></section>
+
+<section id="explorer"><div class="wrap">
+  <div class="eyebrow">Explore</div>
+  <h2>Every model, one picture.</h2>
+  <p class="lede">Further left means a smaller error. Filter a family, or explode the picture to line them up.</p>
+  <div class="fchips" id="xpFilter"></div>
+  <div class="card xstage" id="xpStage"></div>
+  <div class="xinfo" id="xpInfo" aria-live="polite"></div>
+</div></section>
+
+<section id="families"><div class="wrap">
+  <div class="eyebrow">Families</div>
+  <h2>Eleven ways to guess the rain.</h2>
+  <p class="lede">Each family has its own page: how it works, why it is here, and how it did.</p>
+  <div class="ftiles" id="famTiles"></div>
 </div></section>
 
 <section id="models"><div class="wrap">
@@ -181,7 +209,7 @@
   <div class="verdict" id="verdict"></div>
 </div>
 
-<footer><div class="wrap">Built from the frozen results of the open india-rainfall-benchmark project. Data: IMD, ERA5, NASA POWER, IMDAA. Local preview, not published.</div></footer>
+<footer><div class="wrap">Built from the frozen results of the open india-rainfall-benchmark project. Data: IMD, ERA5, NASA POWER, IMDAA. Local preview, not published.</div><div class="wrap wordmark" aria-hidden="true">RAIN RACE</div></footer>
 
 <script type="module" src="js/app.js"></script>
 </body>

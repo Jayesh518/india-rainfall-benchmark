@@ -38,7 +38,13 @@ META = {
     "elasticnet": ("linear", "Elastic net", "Logistic regression that drops useless inputs."),
     "adaboost": ("boosting", "AdaBoost", "Shallow trees that re-weight the days they got wrong."),
     "knn": ("instance", "k-NN", "Looks up the most similar past days."),
-    "lda": ("linear", "LDA", "Linear discriminant analysis."),
+    "lda": ("probabilistic", "LDA", "Fits one bell-shaped cloud per class, with a shared shape."),
+    "qda": ("probabilistic", "QDA", "Like LDA, but each class gets its own shape."),
+    "gnb": ("probabilistic", "Naive Bayes", "Treats every input as independent evidence."),
+    "logistic_l1": ("linear", "Logistic (L1)", "Logistic regression that sets weak inputs to zero."),
+    "svm_linear": ("kernel", "SVM (linear)", "One straight boundary with the widest margin."),
+    "tree": ("forest", "Decision tree", "A single chain of yes/no questions."),
+    "sarimax": ("baseline", "SARIMAX", "A classic time-series model with weather inputs."),
     "markov1": ("baseline", "Markov chain", "Tomorrow depends only on whether today was wet."),
     "logistic_history": ("baseline", "Rain-history logistic", "Season plus the last few wet/dry days."),
     "climatology_doy": ("baseline", "Climatology", "Same answer for every year: the average for that date."),
@@ -89,7 +95,7 @@ def main() -> int:
         g, lo, hi = cv.block_bootstrap(blocks, (p - y) ** 2, (ref - y) ** 2)
         fam, name, blurb = META[m]
         models.append({"key": m, "family": fam, "name": name, "blurb": blurb, "brier": s["brier"], "bss": s["bss"],
-                       "bss_lo": 1 - (s["brier"] / (s["brier"] + hi)), "bss_hi": 1 - (s["brier"] / (s["brier"] + lo)),
+                       "bss_lo": 1 - (s["brier"] / (s["brier"] + lo)), "bss_hi": 1 - (s["brier"] / (s["brier"] + hi)),
                        "auc": s["auc"], "ece": s["ece"], "hss": s["hss"], "pod": s["pod"], "far": s["far"],
                        "featured": m in FEATURED})
     models.sort(key=lambda r: r["brier"])

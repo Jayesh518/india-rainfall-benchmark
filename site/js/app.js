@@ -1,9 +1,11 @@
 import { $, $$, el, sleep, fam, pct, f3, f4, getJSON, skeleton, handoff, magnetic, segmented, toggle, holdToConfirm, velocityTilt,
   liquidHeart, originMenu, searchExpand, progressButton, rainCanvas, countUp, onVisible } from "./ui.js";
 import { live } from "./live.js";
+import { themeButton } from "./theme.js";
+import { extras } from "./extras.js";
 
 const FAM_LABEL = { boosting: "Boosted trees", ensemble: "Ensemble", linear: "Linear", forest: "Forests", neural: "Neural net", deep: "Deep sequence / graph",
-  baseline: "Simple baseline", kernel: "Kernel", glassbox: "Glass-box", instance: "Nearest-neighbour" };
+  baseline: "Simple baseline", probabilistic: "Probabilistic", kernel: "Kernel", glassbox: "Glass-box", instance: "Nearest-neighbour" };
 const FEATURE_NAMES = { r_lag0: "Rain yesterday", c_normal: "Usual rain for this date", e_CLD_last6: "ERA5 cloud cover, last 6 h", g_near_mean: "Rain at nearby cities",
   r_sum3: "Rain over 3 days", p_rain_last6: "NASA rain, last 6 h", r_max3: "Heaviest day of last 3", p_rain_sum: "NASA rain, past day", e_rain_last6: "ERA5 rain, last 6 h",
   g_cmz: "Monsoon-core rainfall", r_sum7: "Rain over a week", r_dryspell: "Days since last rain" };
@@ -12,6 +14,7 @@ const state = { pinned: [], unsealed: false, metric: "bss", showBase: true, zoom
 const SPAN = { bss: 0.06, auc: 0.025, brier: 0.012, ece: 0.012 };
 
 async function boot() {
+  themeButton($("#navActions"));
   originMenu($("#menuBtn"), $("#menu"));
   rainCanvas($("#rain"));
   $$(".magnetic").forEach((b) => magnetic(b));
@@ -19,7 +22,7 @@ async function boot() {
   const names = ["models", "pairs", "stations", "ablation", "reliability", "calibration", "replay", "decisions", "explain", "why", "drivers"];
   const loaded = await Promise.all(names.map(getJSON));
   names.forEach((n, i) => (D[n] = loaded[i]));
-  heroStats(); race(); modelCards(); mapSection(); sources(); calibration(); replay(); decisions(); explain(); limits(); globalSearch(); live();
+  heroStats(); race(); modelCards(); mapSection(); sources(); calibration(); replay(); decisions(); explain(); limits(); globalSearch(); live(); extras(D.models);
 }
 
 function heroStats() {
@@ -48,7 +51,7 @@ function race() {
   $("#replayRace").addEventListener("click", () => state.unsealed && runRace());
   const legend = $("#raceLegend");
   const famsUsed = [...new Set(D.models.models.map((m) => m.family))];
-  legend.append(el("span", {}, el("i", { style: { width: "14px", height: "3px", background: "rgba(255,255,255,.6)", display: "inline-block" } }), "white mark = 95% uncertainty range"));
+  legend.append(el("span", {}, el("i", { style: { width: "14px", height: "3px", background: "var(--muted)", display: "inline-block" } }), "white mark = 95% uncertainty range"));
   famsUsed.forEach((f) => legend.append(el("span", {}, el("i", { class: "dot", style: { width: "10px", height: "10px", borderRadius: "50%", background: fam(f), display: "inline-block" } }), FAM_LABEL[f] || f)));
   holdToConfirm($("#holdBtn"), 1300, async () => {
     state.unsealed = true;
@@ -311,7 +314,7 @@ function ask(city, i, probs, st) {
   const call = final >= 0.5 ? ["rain", "Likely rain"] : final < 0.2 ? ["dry", "Likely dry"] : ["toss", final >= 0.35 ? "Leans wet" : "Leans dry"];
   const C = 2 * Math.PI * 62;
   const circle = el("svg:circle", { cx: 75, cy: 75, r: 62, fill: "none", stroke: "var(--accent)", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": `0 ${C}` });
-  const dial = el("div", { class: "dial" }, el("svg:svg", { viewBox: "0 0 150 150" }, el("svg:circle", { cx: 75, cy: 75, r: 62, fill: "none", stroke: "rgba(255,255,255,.08)", "stroke-width": 12 }), circle), el("b", {}, pct(final, 0)));
+  const dial = el("div", { class: "dial" }, el("svg:svg", { viewBox: "0 0 150 150" }, el("svg:circle", { cx: 75, cy: 75, r: 62, fill: "none", stroke: "var(--tint)", "stroke-width": 12 }), circle), el("b", {}, pct(final, 0)));
   requestAnimationFrame(() => requestAnimationFrame(() => circle.setAttribute("stroke-dasharray", `${C * final} ${C}`)));
   const times = usual > 0.01 ? final / usual : null;
   const bin = Math.min(9, Math.floor(final * 10)), rel = W.stack_reliability[bin];
@@ -398,9 +401,9 @@ function explain() {
 }
 
 function limits() {
-  const items = [["Not a live forecast", "These are replays of frozen predictions for 2015\u20132024. Nothing here predicts tomorrow."], ["Occurrence, not amount", "The question is rain or no rain (2.5 mm or more). How much it rains is a separate problem."],
+  const items = [["Live is weaker", "The live panel uses fewer inputs than the benchmark, and its skill is small beyond day two."], ["Occurrence, not amount", "The question is rain or no rain (2.5 mm or more). How much it rains is a separate problem."],
     ["34 cities, not a map", "Station gauges only. Rain between the stations is not evaluated."], ["Ties are real", "The top boosted models differ by less than 0.0005 Brier. Treat them as a group."],
-    ["Late additions", "AdaBoost was added after seeing test scores, and one check (ERA5 grids with a foundation model) is still running."], ["Not everything was tried", "No ensemble post-processing baseline, no PPO-style RL, and causal discovery used simple Granger tests."]];
+    ["Late additions", "AdaBoost was added after seeing test scores. The foundation-model check covers 2015\u20132022 only and added nothing over a simple summary of the same grid."], ["Not everything was tried", "No ensemble post-processing baseline, no PPO-style RL, and causal discovery used simple Granger tests."]];
   $("#limitCards").replaceChildren(...items.map(([h, p]) => el("div", { class: "card" }, el("h3", {}, h), el("p", {}, p))));
 }
 
