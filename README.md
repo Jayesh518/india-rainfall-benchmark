@@ -142,6 +142,32 @@ _Top 15 of 31 runs, ranked by BSS VS CLIM. Generated from `results/metrics.csv` 
 
 ---
 
+## Interactive website
+
+`site/` is a dependency-free HTML/CSS/JS comparison of the models on the frozen test years: model race,
+head-to-head verdicts, city skill map, predictor-source ablation, calibration, a day-by-day replay with
+the reasons for the headline value, and the honest limits. It is not deployed.
+
+```bash
+uvicorn api.main:app        # website + API at http://127.0.0.1:8000
+```
+
+Its data is exported from the result files by `scripts/55_export_site_data.py`.
+
+## Live 5-day forecast (Phase 16, in progress)
+
+A separate benchmark that uses only inputs a free weather API can supply at forecast time (no IMD gauge
+history), for horizons of 1 to 5 days, so that it can run live. The protocol is in `conf/protocol.yaml`;
+scripts `56`-`61`. Models are still training, so no results are reported yet and the live panel is untested.
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+## Foundation-model probe (Phase 12)
+
+Test years 2015-2022, LightGBM, Brier (lower is better): base features 0.09803, plus a 16-component PCA of
+the raw ERA5 grid 0.09771, plus frozen ClimaX embeddings over India 0.09775. ClimaX adds nothing over the
+PCA control (difference -0.00004, 95% interval -0.00019 to 0.00011). ClimaX was pretrained on climate-model
+simulations, so this says nothing about foundation models pretrained on reanalysis.
+
 ## Repository structure
 
 ```
@@ -205,10 +231,11 @@ Run the tests with `make test`, or `PYTHONPATH=src pytest -q`.
 - [x] **9** — Sequence models (M3)
 - [x] **10** — Spatiotemporal & graph models (M4)
 - [x] **11** — Reinforcement learning (M6)
-- [ ] **12** — Foundation models & self-supervised pretraining (M5)
+- [x] **12** — Foundation-model probe (frozen ClimaX encoder; self-supervised pretraining not done)
 - [x] **13** — Causal discovery & explainability
 - [x] **14** — FastAPI + Streamlit application
 - [ ] **15** — Paper & write-up
+- [ ] **16** — Live 5-day forecast (in progress)
 
 <!-- AUTO:STATS:START -->
 <sub>**Repository:** 137 tracked files · 117 source files · ~11,046 lines of code · 57 commits</sub>
